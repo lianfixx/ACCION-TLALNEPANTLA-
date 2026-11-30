@@ -1,6 +1,6 @@
-import { enlacesAgeReference, enlacesNotice, enlacesReference, enlacesRetentionAfterClose, enlacesState, ownEnlacesApplication } from "@/lib/enlaces";
+import { enlacesAgeReference, enlacesPaused, enlacesNotice, enlacesReference, enlacesRetentionAfterClose, enlacesState, ownEnlacesApplication } from "@/lib/enlaces";
 import { enlacesDocuments, missingEnlacesDocuments, removeEnlacesDocuments } from "@/lib/enlaces-documents";
-import { editableStatuses, enlacesCycle, parseEnlacesFields, type EnlacesStatus } from "@/lib/enlaces-shared";
+import { editableStatuses, enlacesCycle, enlacesPauseNotice, parseEnlacesFields, type EnlacesStatus } from "@/lib/enlaces-shared";
 import { enlacesView } from "@/lib/enlaces-view";
 import { membershipJson } from "@/lib/membership";
 import { consumeRateLimit } from "@/lib/rate-limit";
@@ -27,6 +27,8 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   if (!requestIsSameOrigin(request)) return fail("No pudimos comprobar el origen.", 403);
   if (!requestHasJsonContentType(request)) return fail("No pudimos leer el formulario. Recarga la página.", 415);
+  // During the pause the server refuses every applicant write, with or without a session.
+  if (enlacesPaused()) return fail(enlacesPauseNotice, 409);
   const user = await getStaffIdentity();
   if (!user) return fail("Entra a tu cuenta antes de continuar.", 401);
   if (!matchesExpectedAccount(request, user.accountId)) return fail(otherAccount, 412);
@@ -39,6 +41,8 @@ export async function POST(request: Request) {
     const allowed = action === "save" ? await consumeRateLimit("enlaces-save", user.accountId, 1500, 60 * 60_000) : await consumeRateLimit("enlaces-action", user.accountId, 60, 60 * 60_000);
     if (!allowed) return fail(action === "save" ? "Has guardado muchas veces seguidas. Espera unos minutos." : "Hiciste demasiados intentos seguidos. Espera unos minutos.", 429);
     const [state, application] = await Promise.all([enlacesState(now), ownEnlacesApplication(user.accountId)]);
+    // During the pause nothing is written from the applicant side: no start, save, submit, withdrawal or deletion.
+    if (state.paused) return fail(enlacesPauseNotice, 409);
     const session = sessionWriteGuard(user, now);
     const name = user.fullName || user.displayName;
     const audit = (auditAction: string, id: string) => db.prepare("INSERT INTO audit_logs(id,actor_email,action,entity_type,entity_id,created_at) SELECT ?,?,?,'enlaces',?,? WHERE changes()>0").bind(crypto.randomUUID(), user.email, auditAction, id, now);

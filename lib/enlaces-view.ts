@@ -5,7 +5,7 @@ import type { EnlacesApplication, EnlacesPhase } from "./enlaces-shared";
 /** The retention date follows the decision, so it never leaves the server. */
 export type EnlacesApplicationView = Omit<EnlacesApplication, "retentionUntil">;
 export type EnlacesView = {
-  state: { phase: EnlacesPhase; opensAt: number; closesAt: number };
+  state: { phase: EnlacesPhase; opensAt: number; closesAt: number; paused: boolean };
   application: EnlacesApplicationView | null;
   documents: EnlacesDocument[];
   accountName: string;
@@ -24,5 +24,5 @@ export async function enlacesView(accountId: string, accountName: string): Promi
   }
   // Only what the form needs from the notice: the stored snapshot stays on the server.
   const { ready, token, sections } = notice;
-  return { state: { phase: state.phase, opensAt: state.opensAt, closesAt: state.closesAt }, application, documents, accountName, ageReference: enlacesAgeReference(), notice: { ready, token, sections } };
+  return { state: { phase: state.phase, opensAt: state.opensAt, closesAt: state.closesAt, paused: state.paused }, application, documents, accountName, ageReference: enlacesAgeReference(), notice: { ready, token, sections } };
 }

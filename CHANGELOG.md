@@ -2,6 +2,17 @@
 
 Lo más reciente arriba. Formato y reglas: `ia/PROTOCOLO.md`, sección 3. Cada entrada lleva la línea `Agente:`.
 
+## 2026-11-30 · Pausa de Enlaces APJ 2027 y del registro a comisiones
+
+- Agente: Claude Code (sesión en la nube)
+- Solicitud: Emi, encargo del 26/11/2026 «Pausar Enlaces APJ 2027 y los registros»: se detienen la convocatoria y los registros de comisiones en este sitio, sin borrar nada.
+- Cambios: interruptor único `pausedByDefault` en `lib/enlaces.ts` (también `ENLACES_2027_PAUSED`, "1" o "0"). Con la pausa, el servidor rechaza toda escritura de postulantes en `/api/enlaces` y `/api/enlaces/documentos`, con o sin sesión, y responde con el aviso. `/enlaces` muestra el aviso y las bases sin «Postularme», «Ya empecé mi postulación», el calendario ni el PDF; el PDF deja de descargarse al público; `/cuenta/enlaces` muestra la postulación en solo lectura con el aviso; Participa y Mi comisión muestran el mismo aviso; el menú conserva «Enlaces APJ 2027»; se ocultan el aviso de convocatoria abierta de la portada y de /comisiones; `/admin/enlaces` sigue para consulta. `MEMBERSHIP_ENABLED` pasa a `0` en la configuración del panel. Crear cuentas sigue disponible, como estaba, mientras Emi decide. No se borra ningún dato, no cambian los plazos de conservación y no se envía ningún correo.
+- Archivos: `lib/enlaces.ts`, `lib/enlaces-shared.ts`, `lib/enlaces-view.ts`, `lib/runtime-env.ts`, `app/enlaces/page.tsx`, `app/cuenta/enlaces/EnlacesForm.tsx`, `app/api/enlaces/route.ts`, `app/api/enlaces/documentos/route.ts`, `app/archivos/[file]/route.ts`, `app/page.tsx`, `app/comisiones/page.tsx`, `app/participacion/page.tsx`, `app/mi-comision/page.tsx`, `app/admin/enlaces/page.tsx`, `app/crear-cuenta/page.tsx`, `app/api/registro-cuenta/route.ts`, `app/globals.css`, `tests/enlaces-pausa.test.mjs` y ajustes en otras pruebas, `docs/capturas-pausa-2026-11-30/` (capturas con datos de prueba), este registro.
+- Datos al aplicar la pausa (30/11/2026): 0 postulaciones a Enlaces (0 enviadas, 0 borradores), 0 solicitudes de incorporación, 0 personas activas en comisiones, 1 cuenta.
+- Verificación: typecheck y lint sin avisos; `npm test` → 233 aprobadas.
+- Para deshacer: `pausedByDefault = false` (o revertir este commit) y volver a poner `MEMBERSHIP_ENABLED` en 1 desde el panel.
+- Pendiente de decisión de Emi: si se pausa la creación de cuentas; si vuelve el PDF de la convocatoria; el correo para quienes ya se postularon.
+
 ## 2026-11-23 · Apertura de Enlaces APJ 2027 comprobada
 
 - Agente: Claude Code (sesión en la nube, tarea programada)

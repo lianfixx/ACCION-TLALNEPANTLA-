@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { EnlacesApplicationView, EnlacesView } from "@/lib/enlaces-view";
-import { cityTies, communityKinds, enlacesConsent, enlacesDate, enlacesDocumentCategories, enlacesLimits, enlacesPublishConsent, enlacesSeats, enlacesStatuses, enlacesTracks, enlacesUniversities, type EnlacesDocumentCategory, type EnlacesFields } from "@/lib/enlaces-shared";
+import { cityTies, communityKinds, enlacesConsent, enlacesDate, enlacesDocumentCategories, enlacesLimits, enlacesPauseNotice, enlacesPublishConsent, enlacesSeats, enlacesStatuses, enlacesTracks, enlacesUniversities, type EnlacesDocumentCategory, type EnlacesFields } from "@/lib/enlaces-shared";
 
 type Props = { accountId: string; initial: EnlacesView; commissions: { id: string; name: string }[] };
 type SaveState = "idle" | "saving" | "saved" | "error";
@@ -169,6 +169,31 @@ export default function EnlacesForm({ accountId, initial, commissions }: Props) 
     {error && <p className="enl-alert" role="alert">{error}</p>}
     {message && <p className="enl-ok" role="status">{message}</p>}
   </>;
+
+  // Pause: what was saved is shown as it is; nothing can be changed, sent, withdrawn or deleted.
+  if (state.paused) {
+    if (!application) return <section className="enl-card"><h2>Convocatoria en pausa</h2><p className="enl-pause" role="status">{enlacesPauseNotice}</p><Link className="text-link" href="/enlaces">Volver a Enlaces APJ 2027</Link></section>;
+    const place = application.track === "comision" ? commissions.find(item => item.id === application.commission)?.name : application.communityName;
+    const answers: [string, string][] = [
+      ["Modalidad", application.track ? enlacesTracks[application.track] : ""],
+      [application.track === "comunidad" ? (application.communityKind === "colonia" ? "Colonia" : "Universidad") : "Comisión", place ?? ""],
+      ["Vínculo con Tlalnepantla", application.cityTie ? `${cityTies[application.cityTie]}${application.cityTieDetail ? " · " + application.cityTieDetail : ""}` : ""],
+      ["Carta de motivos", application.motivesText],
+      ["Participación previa", application.previousParticipation],
+      ["Propuesta", application.proposal],
+      ["Publicación de tu nombre", application.publishNameOk ? "Autorizada" : "No autorizada"],
+    ];
+    return <section className="enl-card">
+      <h2>{application.status === "draft" ? "Borrador guardado" : "Tu postulación"}</h2>
+      <p className="enl-pause" role="status">{enlacesPauseNotice}</p>
+      <dl className="enl-summary">
+        <div><dt>Folio</dt><dd>{application.referenceCode}</dd></div>
+        <div><dt>Estado</dt><dd>{enlacesStatuses[application.status]}</dd></div>
+      </dl>
+      <dl className="enl-readonly">{answers.filter(([, value]) => value).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+      {documents.length > 0 && <><h3>Documentos</h3><ul className="enl-readonly-docs">{documents.map(document => <li key={document.id}>{enlacesDocumentCategories[document.category]} · {document.name}</li>)}</ul></>}
+    </section>;
+  }
 
   // No application yet.
   if (!application) {

@@ -1,3 +1,5 @@
+import { enlacesPaused } from "@/lib/enlaces";
+import { enlacesPauseNotice } from "@/lib/enlaces-shared";
 import { dataChannelConfiguration } from "@/lib/privacy-config";
 import ContactForm from "./ContactForm";
 import { headers } from "next/headers";
@@ -23,6 +25,7 @@ export default async function ParticipationPage({searchParams}:{searchParams:Pro
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   return <main className="legal-shell participation-page participation-compact" id="main-content">
     <div className="registration-intro"><div><p className="section-kicker">{intro.eyebrow}</p><h1><HeadingText title={intro.title} emphasis={intro.emphasis} stacked /></h1></div><div className="registration-intro-copy"><p><Lines text={intro.lead} /></p><ProcessSteps steps={content.steps} compact /></div></div>
+    {enlacesPaused()&&<p className="registry-pause" role="status">{enlacesPauseNotice}</p>}
     {user&&<p><Link className="text-link" href="/cuenta">Mi cuenta y contraseña</Link></p>}
     <InternalRegistration key={user?.accountId??"anonymous"} accountId={user?.accountId??""} enabled={registration.enabled} notice={registration.notice} noticeToken={registration.noticeToken} email={user?.email??""} initialName={user?.fullName??""} initialCommission={typeof params.comision==='string'?params.comision:''} commissions={content.commissions}/>
     <div className="participation-secondary"><Link href="/comisiones">Consultar las comisiones</Link><Link href="/agenda">Agenda</Link><Link href="/mi-comision">Mi comisión</Link></div>

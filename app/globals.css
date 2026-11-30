@@ -2213,3 +2213,13 @@ html[data-admin-loading] .admin-shell { cursor: progress; opacity: .55; transiti
 .workspace-header-admin .text-link { display: inline-block; justify-self: start; width: auto; }
 /* Participa: the title sits beside the steps, not below them. */
 .participation-compact .registration-intro { align-items: center; }
+
+/* Pause of Enlaces APJ 2027 and of the commission registry (26-nov-2026). */
+.enl-pause, .registry-pause { background: #fff4e8; border: 1px solid #f0b37e; border-radius: 12px; color: var(--ink); font-size: 16px; line-height: 1.55; margin: 18px 0; padding: 14px 16px; }
+.enl-head .enl-pause { margin-inline: auto; max-width: 620px; text-align: left; }
+.enl-readonly { display: grid; gap: 14px; margin: 20px 0; }
+.enl-readonly dt { color: var(--muted); font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.enl-readonly dd { margin: 4px 0 0; white-space: pre-line; }
+.enl-readonly-docs { margin: 8px 0 0; padding-left: 20px; }
+.registry-pause-bar { margin: 0 auto; max-width: 1280px; padding: 24px 32px 0; }
+@media (max-width: 560px) { .registry-pause-bar { padding: 18px 16px 0; } }

@@ -3,14 +3,14 @@ import { currentAuthorizedUser } from "@/lib/authz";
 import { commissions } from "@/lib/commissions";
 import { enlacesPdfReady, enlacesPublishedResults, enlacesState, type PublishedResult } from "@/lib/enlaces";
 import { convocatoriaBases, convocatoriaIntro, convocatoriaPlace, convocatoriaSignature, convocatoriaTitle, type ConvocatoriaBlock } from "@/lib/enlaces-convocatoria";
-import { communityKey, enlacesDate } from "@/lib/enlaces-shared";
+import { communityKey, enlacesDate, enlacesPauseNotice } from "@/lib/enlaces-shared";
 import { siteDocumentHref } from "@/lib/site-documents";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const state = await enlacesState();
-  const description = state.phase === "before"
+  const description = state.paused ? enlacesPauseNotice : state.phase === "before"
     ? "Convocatoria Enlaces APJ 2027 de Acción Política Juvenil Tlalnepantla, disponible el lunes 23 de noviembre."
     : "Convocatoria Enlaces APJ 2027. Doce Enlaces de Comisión y Enlaces de Comunidad por universidad y colonia, con un encargo de un año en Tlalnepantla.";
   return {
@@ -62,6 +62,30 @@ export default async function EnlacesPage() {
   const state = await enlacesState();
   const admin = state.phase === "before" ? (await currentAuthorizedUser())?.role === "admin" : false;
   const opening = enlacesDate(state.opensAt), closing = enlacesDate(state.closesAt);
+
+  // Pause: the notice and the bases, without buttons, without the calendar and without the PDF.
+  if (state.paused) return <main className="enl" id="main-content">
+    <header className="enl-head">
+      <p className="enl-kicker">Acción Política Juvenil Tlalnepantla</p>
+      <h1>{convocatoriaTitle}</h1>
+      <p className="enl-sub">Convocatoria</p>
+      <p className="enl-pause" role="status">{enlacesPauseNotice}</p>
+    </header>
+    <article className="enl-doc">
+      <p className="enl-intro">{convocatoriaIntro}</p>
+      <p className="enl-bases">Bases</p>
+      {convocatoriaBases.filter(base => base.id !== "calendario").map(base => <section key={base.id} id={base.id} aria-labelledby={`enl-${base.id}`}>
+        <p className="enl-ordinal">{base.ordinal}</p>
+        <h2 id={`enl-${base.id}`}>{base.title}</h2>
+        {base.blocks.map((block, index) => <Block key={index} block={block} />)}
+      </section>)}
+      <footer className="enl-sign">
+        <p>{convocatoriaPlace}</p>
+        <p><strong>{convocatoriaSignature.name}</strong><br />{convocatoriaSignature.organization}</p>
+      </footer>
+    </article>
+    <p className="enl-actions enl-actions-end"><a className="text-link" href="/cuenta/enlaces">Consultar mi postulación</a></p>
+  </main>;
 
   if (state.phase === "before" && !admin) return <main className="enl enl-teaser" id="main-content">
     <header className="enl-head">

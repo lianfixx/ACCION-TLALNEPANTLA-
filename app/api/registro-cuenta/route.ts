@@ -13,7 +13,9 @@ export async function POST(r:Request){const error=(s:string,n=400)=>membershipJs
  let x:Record<string,unknown>;try{x=await readJsonBody(r,9000);}catch(e){return jsonBodyErrorResponse(e);}if(!x||typeof x!=='object'||Array.isArray(x))return error('Revisa el formulario.');
  try{const cfg=await membershipConfiguration();
  // Enlaces APJ receives new accounts while its convocatoria is open, even if the internal registry is closed.
- if(!cfg.enabled&&!(x.destination==='enlaces'&&(await enlacesState()).phase==='open'))return error('El registro no está abierto en este momento.',503);
+ // While the registry and Enlaces are paused, creating an account stays available as before; Emi has not decided to pause it.
+ const enlaces=await enlacesState();
+ if(!cfg.enabled&&!enlaces.paused&&!(x.destination==='enlaces'&&enlaces.phase==='open'))return error('El registro no está abierto en este momento.',503);
  if(!registrationServices().ready)return error('El registro está pendiente de configurar la confirmación de correo y la verificación antiabuso. Inténtalo más tarde.',503);
  const db=getRuntimeEnv().DB!;if(!await consumeRateLimit('self-register-network',requestNetworkIdentity(r)||'unknown',120,3600000))return error('Espera un momento antes de volver a intentarlo.',429);
  const email=cleanEmail(x.email),username=cleanUsername(x.username),name=cleanText(x.name,120);if(!email||!username||name.length<4||!passwordValid(x.password)||x.adult!==true||x.consent!==true)return error('Completa tus datos y confirma el aviso. La contraseña debe tener al menos 15 caracteres.');

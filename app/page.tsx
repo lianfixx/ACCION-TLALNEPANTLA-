@@ -21,7 +21,7 @@ export default async function Home() {
   return (
     <main id="main-content" className="aj-home">
       <MotionDirector />
-      {enlaces && (enlaces.phase === "open" || enlaces.phase === "results") && <Link className="enl-banner" href="/enlaces">
+      {enlaces && !enlaces.paused && (enlaces.phase === "open" || enlaces.phase === "results") && <Link className="enl-banner" href="/enlaces">
         <strong>Enlaces APJ 2027</strong>
         <span>{enlaces.phase === "open" ? `Convocatoria abierta. Postúlate hasta el ${enlacesDate(enlaces.closesAt)} a las 23:59 horas.` : "Ya están los resultados de la convocatoria."}</span>
       </Link>}

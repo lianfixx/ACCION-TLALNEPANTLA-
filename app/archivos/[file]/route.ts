@@ -13,7 +13,9 @@ async function serve(request: Request, context: { params: Promise<{ file: string
   if (!isSiteDocumentSlug(slug)) return notFound();
   // The convocatoria has no static copy: before it opens only administration can download it.
   const gated = slug === enlacesGatedDocument;
-  const early = gated && (await enlacesState()).phase === "before";
+  // Before the opening, and during the pause, only administration can download it.
+  const enlaces = gated ? await enlacesState() : null;
+  const early = gated && (enlaces!.phase === "before" || enlaces!.paused);
   if (early && (await currentAuthorizedUser())?.role !== "admin") return notFound();
   const original = () => gated ? notFound() : new Response(null, { status: 302, headers: { Location: new URL(staticDocumentHref(slug), request.url).href, "Cache-Control": "public, max-age=60" } });
   const { DB, BUCKET } = getRuntimeEnv();

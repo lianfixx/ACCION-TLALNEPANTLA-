@@ -47,7 +47,7 @@ export default async function EnlacesAdminPage({ searchParams }: { searchParams:
         <div className="people-head">
           <p className="admin-label">Solo administración</p>
           <h1>Enlaces APJ 2027</h1>
-          <p>{phaseLabels[state.phase]}. Abre el {enlacesDate(state.opensAt)} a las 00:00 y cierra el {enlacesDate(state.closesAt)} a las 23:59. <Link className="text-link" href="/enlaces" target="_blank">Ver la página pública</Link></p>
+          <p>{state.paused ? "En pausa: la página pública muestra el aviso y no se reciben cambios. " : ""}{phaseLabels[state.phase]}. Abre el {enlacesDate(state.opensAt)} a las 00:00 y cierra el {enlacesDate(state.closesAt)} a las 23:59. <Link className="text-link" href="/enlaces" target="_blank">Ver la página pública</Link></p>
         </div>
         <dl className="people-facts enl-admin-counts">
           <div><dt>Recibidas</dt><dd>{received}</dd></div>

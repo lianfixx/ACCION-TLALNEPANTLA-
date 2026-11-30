@@ -10,6 +10,7 @@ export type SiteRuntimeEnv = {
   MEMBERSHIP_ENABLED?: string;
   ENLACES_2027_OPENS_AT?: string;
   ENLACES_2027_CLOSES_AT?: string;
+  ENLACES_2027_PAUSED?: string;
   MEMBERSHIP_RETENTION_DAYS?: string;
   MEMBERSHIP_NOTICE_APPROVED?: string;
   MEMBERSHIP_DIRECT_CONSENT?: string;

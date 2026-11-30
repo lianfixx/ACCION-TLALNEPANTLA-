@@ -32,7 +32,7 @@ export default async function CommissionsPage() {
         <Link className="text-link" href="/mi-comision">Ya tengo cuenta</Link>
         <a className="text-link" href={siteDocumentHref("bases-y-anexos")}>Bases de las comisiones (PDF)</a>
       </div>
-      {enlaces.phase === "open" && <p className="commission-page-enlaces">La convocatoria Enlaces APJ 2027 está abierta. <Link href="/enlaces">Consulta las bases y postúlate</Link>.</p>}
+      {enlaces.phase === "open" && !enlaces.paused && <p className="commission-page-enlaces">La convocatoria Enlaces APJ 2027 está abierta. <Link href="/enlaces">Consulta las bases y postúlate</Link>.</p>}
     </section>
   </main>;
 }

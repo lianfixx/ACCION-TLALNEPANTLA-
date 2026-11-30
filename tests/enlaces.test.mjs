@@ -8,7 +8,7 @@ import {seedReviewedIdentityDocuments} from './helpers/identity-documents.mjs';
 const realNow=Date.now;
 const clock=iso=>{const at=Date.parse(iso);Date.now=()=>at;};
 const before='2026-11-22T18:00:00Z',during='2026-11-25T18:00:00Z',after='2026-12-08T18:00:00Z';
-const base={MEMBERSHIP_ENABLED:'1',MEMBERSHIP_RETENTION_DAYS:'90',MEMBERSHIP_NOTICE_APPROVED:'1',MEMBERSHIP_DIRECT_CONSENT:'1',DATA_CONTROLLER_REGIME:'private',DATA_CONTROLLER_NAME:'Responsable de prueba',DATA_CONTROLLER_ADDRESS:'Domicilio de prueba',ARCO_EMAIL:'privacy@example.test',RIGHTS_PROCEDURE:'Procedimiento de prueba aislada.',PRIVACY_NOTICE_VERSION:'registro-test',RATE_LIMIT_SECRET:'r'.repeat(40)};
+const base={ENLACES_2027_PAUSED:'0',MEMBERSHIP_ENABLED:'1',MEMBERSHIP_RETENTION_DAYS:'90',MEMBERSHIP_NOTICE_APPROVED:'1',MEMBERSHIP_DIRECT_CONSENT:'1',DATA_CONTROLLER_REGIME:'private',DATA_CONTROLLER_NAME:'Responsable de prueba',DATA_CONTROLLER_ADDRESS:'Domicilio de prueba',ARCO_EMAIL:'privacy@example.test',RIGHTS_PROCEDURE:'Procedimiento de prueba aislada.',PRIVACY_NOTICE_VERSION:'registro-test',RATE_LIMIT_SECRET:'r'.repeat(40)};
 function bucket(){const files=new Map();return{files,async put(k,v){files.set(k,new Uint8Array(v));return{};},async get(k){return files.has(k)?{body:new Response(files.get(k)).body}:null;},async delete(k){for(const id of Array.isArray(k)?k:[k])files.delete(id);}};}
 async function fixture(at,env={}){clock(at);const b=bucket(),f=await createWorkerFixture({...base,BUCKET:b,...env});f.bucket=b;return f;}
 const done=f=>{f.close();Date.now=realNow;};

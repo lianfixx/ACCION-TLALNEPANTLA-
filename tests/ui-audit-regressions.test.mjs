@@ -4,7 +4,7 @@ import {createWorkerFixture} from './helpers/worker-fixture.mjs';
 
 // Regressions from the interface and function audit of 16 November 2026.
 const realNow=Date.now;
-const base={MEMBERSHIP_RETENTION_DAYS:'90',MEMBERSHIP_NOTICE_APPROVED:'1',MEMBERSHIP_DIRECT_CONSENT:'1',DATA_CONTROLLER_REGIME:'private',DATA_CONTROLLER_NAME:'Responsable de prueba',DATA_CONTROLLER_ADDRESS:'Domicilio de prueba',ARCO_EMAIL:'privacy@example.test',RIGHTS_PROCEDURE:'Procedimiento de prueba aislada.',PRIVACY_NOTICE_VERSION:'registro-test',RATE_LIMIT_SECRET:'r'.repeat(40)};
+const base={ENLACES_2027_PAUSED:'0',MEMBERSHIP_RETENTION_DAYS:'90',MEMBERSHIP_NOTICE_APPROVED:'1',MEMBERSHIP_DIRECT_CONSENT:'1',DATA_CONTROLLER_REGIME:'private',DATA_CONTROLLER_NAME:'Responsable de prueba',DATA_CONTROLLER_ADDRESS:'Domicilio de prueba',ARCO_EMAIL:'privacy@example.test',RIGHTS_PROCEDURE:'Procedimiento de prueba aislada.',PRIVACY_NOTICE_VERSION:'registro-test',RATE_LIMIT_SECRET:'r'.repeat(40)};
 const signup=(f,body)=>f.call('/api/registro-cuenta','POST',{'cf-turnstile-response':'isolated-challenge',name:'Persona Enlaces',email:'enlace@example.test',username:'enlace.persona',password:'Una frase privada para estas pruebas 82',adult:true,consent:true,...body},null,{'CF-Connecting-IP':'192.0.2.40'});
 
 test('an account for Enlaces APJ can be created while the convocatoria is open, even with the internal registry closed',async()=>{

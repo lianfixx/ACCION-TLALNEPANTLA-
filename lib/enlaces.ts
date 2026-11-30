@@ -46,16 +46,29 @@ export async function enlacesResultsPublishedAt() {
 }
 export const enlacesResultsKey = resultsKey;
 
-export type EnlacesState = { phase: EnlacesPhase; opensAt: number; closesAt: number; resultsPublishedAt: number | null };
-export async function enlacesState(now = Date.now()): Promise<EnlacesState> {
-  const { opensAt, closesAt, closedFrom } = enlacesWindow();
-  if (now < opensAt) return { phase: "before", opensAt, closesAt, resultsPublishedAt: null };
-  if (now < closedFrom) return { phase: "open", opensAt, closesAt, resultsPublishedAt: null };
-  const resultsPublishedAt = await enlacesResultsPublishedAt();
-  return { phase: resultsPublishedAt ? "results" : "closed", opensAt, closesAt, resultsPublishedAt };
+/**
+ * Pause of the convocatoria and of the commission registry (decision of Emi, 26-nov-2026).
+ * Nothing is deleted: no application, account or file, and no retention date changes.
+ * To reopen, set this to false; ENLACES_2027_PAUSED ("1" or "0") overrides it without a new build.
+ */
+const pausedByDefault = true;
+export function enlacesPaused() {
+  const value = getRuntimeEnv().ENLACES_2027_PAUSED;
+  return value === "1" ? true : value === "0" ? false : pausedByDefault;
 }
-/** The menu and the home page show the entry only while it is open or with results published. */
-export const enlacesListed = (state: EnlacesState) => state.phase === "open" || state.phase === "results";
+
+export type EnlacesState = { phase: EnlacesPhase; opensAt: number; closesAt: number; resultsPublishedAt: number | null; paused: boolean };
+export async function enlacesState(now = Date.now()): Promise<EnlacesState> {
+  const { opensAt, closesAt, closedFrom } = enlacesWindow(), paused = enlacesPaused();
+  if (now < opensAt) return { phase: "before", opensAt, closesAt, resultsPublishedAt: null, paused };
+  if (now < closedFrom) return { phase: "open", opensAt, closesAt, resultsPublishedAt: null, paused };
+  const resultsPublishedAt = await enlacesResultsPublishedAt();
+  return { phase: resultsPublishedAt ? "results" : "closed", opensAt, closesAt, resultsPublishedAt, paused };
+}
+/** The menu shows the entry while it is open, with results published, and during the pause (it leads to the notice). */
+export const enlacesListed = (state: EnlacesState) => state.paused || state.phase === "open" || state.phase === "results";
+/** Whether the applicant side accepts anything at all. */
+export const enlacesReceiving = (state: EnlacesState) => state.phase === "open" && !state.paused;
 
 const longDate = (value: number) => new Intl.DateTimeFormat("es-MX", { timeZone: "America/Mexico_City", day: "numeric", month: "long", year: "numeric" }).format(value);
 

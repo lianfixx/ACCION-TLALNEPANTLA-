@@ -1,5 +1,5 @@
-import { enlacesState, ownEnlacesApplication } from "@/lib/enlaces";
-import { editableStatuses, enlacesDocumentCategories, isEnlacesDocumentCategory } from "@/lib/enlaces-shared";
+import { enlacesPaused, enlacesState, ownEnlacesApplication } from "@/lib/enlaces";
+import { editableStatuses, enlacesDocumentCategories, enlacesPauseNotice, isEnlacesDocumentCategory } from "@/lib/enlaces-shared";
 import { membershipJson } from "@/lib/membership";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { getRuntimeEnv } from "@/lib/runtime-env";
@@ -13,10 +13,12 @@ const maxBytes = 5 * 1024 * 1024;
 /** Common checks: same origin, the account's own editable application and an open window. */
 async function open(request: Request) {
   if (!requestIsSameOrigin(request)) return { response: fail("No pudimos comprobar el origen.", 403) };
+  if (enlacesPaused()) return { response: fail(enlacesPauseNotice, 409) };
   const user = await getStaffIdentity();
   if (!user) return { response: fail("Entra a tu cuenta antes de continuar.", 401) };
   if (!matchesExpectedAccount(request, user.accountId)) return { response: fail("La sesión corresponde a otra cuenta. Vuelve a entrar con la cuenta de este formulario.", 412) };
   const [state, application] = await Promise.all([enlacesState(), ownEnlacesApplication(user.accountId)]);
+  if (state.paused) return { response: fail(enlacesPauseNotice, 409) };
   if (state.phase !== "open") return { response: fail(state.phase === "before" ? "La convocatoria todavía no abre." : "Las postulaciones ya cerraron. No se reciben más archivos.", 409) };
   if (!application) return { response: fail("Empieza tu postulación antes de subir documentos.", 403) };
   if (!editableStatuses.includes(application.status)) return { response: fail("Tu postulación ya está en revisión y no admite cambios.", 409) };
