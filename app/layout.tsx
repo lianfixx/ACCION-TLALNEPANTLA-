@@ -1,3 +1,4 @@
+import { getStaffIdentity } from "@/lib/staff-auth";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import "@fontsource-variable/source-sans-3";
@@ -6,6 +7,7 @@ import "./globals.css";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import SiteFooter from "./SiteFooter";
 import SiteHeader from "./SiteHeader";
+import { enlacesListed, enlacesState } from "@/lib/enlaces";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -25,14 +27,13 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: SITE_NAME,
     description: SITE_DESCRIPTION,
-    url: SITE_URL,
-    images: [{ url: "/images/real/accion-juvenil-referencia.webp", width: 1200, height: 1200, alt: "Actividad nacional de Acción Juvenil" }],
+    images: [{ url: "/images/og-tlalnepantla.png", width: 1200, height: 630, alt: "Acción Política Juvenil Tlalnepantla: seis comisiones con tareas concretas." }],
   },
   twitter: {
     card: "summary_large_image",
     title: SITE_NAME,
     description: SITE_DESCRIPTION,
-    images: ["/images/real/accion-juvenil-referencia.webp"],
+    images: ["/images/og-tlalnepantla.png"],
   },
   robots: {
     index: true,
@@ -46,7 +47,11 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Start reading the session now: the page asks for it after the header and footer have loaded their texts.
+  void getStaffIdentity();
   const nonce = (await headers()).get("x-nonce") ?? undefined;
+  // The entry appears by itself when the convocatoria opens and again with its results.
+  const enlaces = await enlacesState().then(enlacesListed).catch(() => false);
   const structuredData = JSON.stringify({
     "@context": "https://schema.org",
     "@graph": [
@@ -57,15 +62,6 @@ export default async function RootLayout({
         name: SITE_NAME,
         description: SITE_DESCRIPTION,
         inLanguage: "es-MX",
-      },
-      {
-        "@type": "WebPage",
-        "@id": `${SITE_URL}/#inicio`,
-        url: `${SITE_URL}/`,
-        name: SITE_NAME,
-        description: SITE_DESCRIPTION,
-        inLanguage: "es-MX",
-        isPartOf: { "@id": `${SITE_URL}/#website` },
       },
     ],
   }).replaceAll("<", "\\u003c");
@@ -79,7 +75,7 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: structuredData }}
         />
         <a className="skip-link" href="#main-content">Saltar al contenido</a>
-        <SiteHeader />
+        <SiteHeader enlaces={enlaces} />
         {children}
         <SiteFooter />
       </body>

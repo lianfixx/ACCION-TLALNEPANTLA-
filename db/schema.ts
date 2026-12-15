@@ -210,6 +210,8 @@ export const membershipEvents = sqliteTable("membership_events", {
 }, table => [index("membership_events_application_idx").on(table.applicationId, table.createdAt)]);
 
 export const staffAccounts = sqliteTable("staff_accounts", {
+  emailVerificationRequired: integer("email_verification_required", { mode: "boolean" }).notNull().default(false),
+  emailVerifiedAt: integer("email_verified_at"),
   registrationNotice: text("registration_notice"),
   registrationConsentAt: integer("registration_consent_at"),
   selfRegistered: integer("self_registered", { mode: "boolean" }).notNull().default(false),
@@ -234,6 +236,15 @@ export const staffSessions = sqliteTable("staff_sessions", {
   lastSeenAt: integer("last_seen_at").notNull(),
   expiresAt: integer("expires_at").notNull(),
 }, table => [index("staff_sessions_account_idx").on(table.accountId), index("staff_sessions_expiry_idx").on(table.expiresAt)]);
+
+export const staffEmailVerifications = sqliteTable("staff_email_verifications", {
+  accountId: text("account_id").primaryKey().references(() => staffAccounts.id, { onDelete: "cascade" }),
+  tokenHash: text("token_hash").notNull(),
+  email: text("email").notNull(),
+  credentialVersion: integer("credential_version").notNull(),
+  returnTo: text("return_to").notNull(),
+  expiresAt: integer("expires_at").notNull(),
+}, table => [uniqueIndex("staff_email_verification_token_unique").on(table.tokenHash)]);
 
 export const commissionMembers = sqliteTable("commission_members", {
  id: text("id").primaryKey(), accountId: text("account_id").notNull().references(()=>staffAccounts.id),
@@ -264,4 +275,101 @@ export const commissionAffiliations = sqliteTable("commission_affiliations", {
 export const workspaceConsents = sqliteTable("workspace_consents", {
  id:text("id").primaryKey(),
  accountId:text("account_id").notNull().references(()=>staffAccounts.id),version:text("version").notNull(),snapshot:text("snapshot").notNull(),acceptedAt:integer("accepted_at").notNull(),
+});
+
+/** Editable public content. Values override the defaults kept in code; a missing row means «use the default». */
+export const siteContent = sqliteTable("site_content", {
+  key: text("key").primaryKey(),
+  valueJson: text("value_json").notNull(),
+  updatedAt: integer("updated_at").notNull(),
+  updatedBy: text("updated_by").notNull(),
+});
+
+/** Replacement PDFs stored in R2. Without a row the static file in public/documentos is served. */
+export const siteDocuments = sqliteTable("site_documents", {
+  slug: text("slug").primaryKey(),
+  objectKey: text("object_key").notNull(),
+  fileName: text("file_name").notNull(),
+  sizeBytes: integer("size_bytes").notNull(),
+  sha256: text("sha256").notNull(),
+  uploadedAt: integer("uploaded_at").notNull(),
+  uploadedBy: text("uploaded_by").notNull(),
+});
+
+/** Internal notes about a person, visible only to administration. */
+export const personNotes = sqliteTable("person_notes", {
+  id: text("id").primaryKey(),
+  accountId: text("account_id").notNull().references(() => staffAccounts.id, { onDelete: "cascade" }),
+  body: text("body").notNull(),
+  authorEmail: text("author_email").notNull(),
+  createdAt: integer("created_at").notNull(),
+  updatedAt: integer("updated_at").notNull(),
+}, t => [index("person_notes_account_idx").on(t.accountId, t.createdAt)]);
+
+export const personTags = sqliteTable("person_tags", {
+  id: text("id").primaryKey(),
+  accountId: text("account_id").notNull().references(() => staffAccounts.id, { onDelete: "cascade" }),
+  tag: text("tag").notNull(),
+  createdAt: integer("created_at").notNull(),
+  createdBy: text("created_by").notNull(),
+}, t => [uniqueIndex("person_tag_unique").on(t.accountId, t.tag), index("person_tags_tag_idx").on(t.tag)]);
+
+/** One row per recipient of a message sent from the panel. */
+export const outboundEmails = sqliteTable("outbound_emails", {
+  id: text("id").primaryKey(),
+  batchId: text("batch_id").notNull(),
+  accountId: text("account_id").references(() => staffAccounts.id, { onDelete: "cascade" }),
+  subject: text("subject").notNull(),
+  status: text("status").notNull(),
+  providerId: text("provider_id"),
+  sentBy: text("sent_by").notNull(),
+  createdAt: integer("created_at").notNull(),
+}, t => [index("outbound_emails_account_idx").on(t.accountId, t.createdAt), index("outbound_emails_batch_idx").on(t.batchId)]);
+
+/** Enlaces APJ: one live application per account and cycle. Letters and identification live in commission_documents. */
+export const enlacesApplications = sqliteTable("enlaces_applications", {
+  id: text("id").primaryKey(),
+  accountId: text("account_id").notNull().references(() => staffAccounts.id, { onDelete: "cascade" }),
+  cycle: text("cycle").notNull(),
+  track: text("track").notNull().default(""),
+  commission: text("commission").notNull().default(""),
+  communityKind: text("community_kind").notNull().default(""),
+  communityName: text("community_name").notNull().default(""),
+  birthDate: text("birth_date").notNull().default(""),
+  cityTie: text("city_tie").notNull().default(""),
+  cityTieDetail: text("city_tie_detail").notNull().default(""),
+  motivesText: text("motives_text").notNull().default(""),
+  previousParticipation: text("previous_participation").notNull().default(""),
+  proposal: text("proposal").notNull().default(""),
+  publishNameOk: integer("publish_name_ok").notNull().default(0),
+  status: text("status").notNull().default("draft"),
+  referenceCode: text("reference_code").notNull(),
+  noticeVersion: text("notice_version").notNull(),
+  noticeSnapshot: text("notice_snapshot").notNull(),
+  consentAt: integer("consent_at").notNull(),
+  submittedAt: integer("submitted_at"),
+  interviewNote: text("interview_note").notNull().default(""),
+  /** Only for a selected Enlace de Comisión: "titular" or "apoyo". */
+  seat: text("seat").notNull().default(""),
+  createdAt: integer("created_at").notNull(),
+  updatedAt: integer("updated_at").notNull(),
+  retentionUntil: integer("retention_until").notNull(),
+}, t => [
+  uniqueIndex("enlaces_reference_unique").on(t.referenceCode),
+  uniqueIndex("enlaces_active_account_unique").on(t.accountId, t.cycle).where(sql`${t.status} <> 'withdrawn'`),
+  index("enlaces_cycle_status_idx").on(t.cycle, t.status, t.createdAt),
+  // One titular and one apoyo per commission, also when two changes arrive at once.
+  uniqueIndex("enlaces_seat_unique").on(t.cycle, t.commission, t.seat).where(sql`${t.status} = 'selected' AND ${t.track} = 'comision'`),
+]);
+
+/** One agreed score sheet per application, on the four criteria of the convocatoria. */
+export const enlacesScores = sqliteTable("enlaces_scores", {
+  applicationId: text("application_id").primaryKey().references(() => enlacesApplications.id, { onDelete: "cascade" }),
+  motives: integer("motives").notNull(),
+  proposal: integer("proposal").notNull(),
+  participation: integer("participation").notNull(),
+  recommendation: integer("recommendation").notNull(),
+  total: integer("total").notNull(),
+  scoredBy: text("scored_by").notNull(),
+  updatedAt: integer("updated_at").notNull(),
 });

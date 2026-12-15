@@ -9,7 +9,7 @@ async function signupBody(f,extra={}){
  const noticeToken=html.match(/"noticeToken":"([a-f0-9]{64})"/)[1];
  return{name:'Cuenta de prueba',email:'new@example.test',username:'new.person',password:'Una frase privada para estas pruebas 82',adult:true,consent:true,noticeToken,...extra};
 }
-const signup=(f,body,ip='192.0.2.10')=>f.call('/api/registro-cuenta','POST',body,null,{'CF-Connecting-IP':ip});
+const signup=(f,body,ip='192.0.2.10')=>f.call('/api/registro-cuenta','POST',{'cf-turnstile-response':'isolated-challenge',...body},null,{'CF-Connecting-IP':ip});
 const quota=f=>f.db.prepare("SELECT COALESCE(sum(count),0) n FROM rate_limits WHERE scope='self-register-created'").get().n;
 
 test('empty signups exhaust only their network allowance, never the global capacity for real accounts',async()=>{
@@ -26,7 +26,9 @@ test('empty signups exhaust only their network allowance, never the global capac
 test('duplicate accounts and stale notices do not consume successful signup capacity',async()=>{
  const f=await createWorkerFixture(config);try{
   const body=await signupBody(f);assert.equal((await signup(f,body)).status,201);
-  for(let n=0;n<3;n++)assert.equal((await signup(f,body)).status,409);
+  // A repeated email gets the same answer as a new one; the owner of the address is told by email instead.
+  for(let n=0;n<3;n++)assert.equal((await signup(f,body)).status,201);
+  assert.equal((await signup(f,{...body,email:'other@example.test'})).status,409,'a taken username is still reported');
   assert.equal((await signup(f,{...body,email:'second@example.test',username:'second.person',noticeToken:'expired'})).status,409);
   assert.equal(quota(f),1);assert.equal(f.db.prepare('SELECT count(*) n FROM staff_accounts').get().n,1);
  }finally{f.close();}

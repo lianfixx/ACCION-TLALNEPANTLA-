@@ -2,12 +2,22 @@
 import { handleImageOptimization, isImageOptimizationPath, parseImageParams, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
 import { purgeExpiredData } from "@/lib/retention";
+import { withRequestScope } from "@/lib/request-memo";
 
 interface Env {
   ASSETS: Fetcher;
   DB: D1Database;
   BUCKET: R2Bucket;
   IMAGES?: ImagesBinding;
+  REGISTRATION_PUBLIC_ORIGIN?: string;
+}
+
+/** Host of the public origin, if it is an HTTPS domain other than workers.dev. */
+function canonicalHost(env: Env) {
+  try {
+    const origin = new URL(env.REGISTRATION_PUBLIC_ORIGIN ?? "");
+    return origin.protocol === "https:" && !origin.hostname.endsWith(".workers.dev") ? origin.hostname : "";
+  } catch { return ""; }
 }
 
 interface ExecutionContext {
@@ -31,6 +41,12 @@ const worker = {
       if (!["GET", "HEAD"].includes(request.method)) return new Response("Usa la dirección HTTPS para enviar datos.", { status: 403, headers: { "Cache-Control": "no-store", "Content-Type": "text/plain; charset=utf-8" } });
       url.protocol = "https:";
       return Response.redirect(url.href, 308);
+    }
+    // Once the domain is the public origin, the workers.dev address and www lead to it.
+    const canonical = canonicalHost(env);
+    if (canonical && ["GET", "HEAD"].includes(request.method) && (url.hostname.endsWith(".workers.dev") || url.hostname === `www.${canonical}`)) {
+      url.hostname = canonical;
+      return new Response(null, { status: 301, headers: { Location: url.href, "Cache-Control": "public, max-age=3600" } });
     }
     if (["/favicon.ico","/apple-touch-icon.png","/apple-touch-icon-precomposed.png"].includes(url.pathname) && ["GET","HEAD"].includes(request.method)) {
       return new Response(null,{status:308,headers:{Location:new URL("/images/real/pan-logo-oficial.png",url).href,"Cache-Control":"public, max-age=86400","X-Content-Type-Options":"nosniff",...(url.protocol==='https:'?{"Strict-Transport-Security":"max-age=31536000"}:{})}});
@@ -64,7 +80,9 @@ const worker = {
       return secureResponse(securedRequest, imageResponse, imageResponse.headers.get("Content-Security-Policy") ?? contentSecurityPolicy);
     }
 
-    return secureResponse(securedRequest, await handler.fetch(securedRequest, env, ctx), contentSecurityPolicy);
+    // One scope per page view, so settings and editable texts are read once per request.
+    const rendered = await withRequestScope(["GET", "HEAD"].includes(request.method), () => handler.fetch(securedRequest, env, ctx));
+    return secureResponse(securedRequest, rendered, contentSecurityPolicy);
   },
 
   async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
@@ -100,7 +118,7 @@ function secureResponse(request: Request, response: Response, contentSecurityPol
   secured.headers.set("Cross-Origin-Opener-Policy", "same-origin");
   secured.headers.set("Cross-Origin-Resource-Policy", "same-origin");
   const path = new URL(request.url).pathname;
-  if (request.headers.get("cookie")?.includes("__Host-apjt_session=") || path.startsWith("/mi-comision") || path.startsWith("/api/espacio") || path === "/crear-cuenta" || path === "/api/registro-cuenta" || path === "/ingresar" || path === "/cuenta" || path.startsWith("/participacion") || path.startsWith("/admin") || path.startsWith("/api/admin") || path.startsWith("/api/incorporaciones")) {
+  if (request.headers.get("cookie")?.includes("__Host-apjt_session=") || path.startsWith("/mi-comision") || path.startsWith("/api/espacio") || path === "/crear-cuenta" || path === "/confirmar-correo" || path === "/api/confirmar-correo" || path === "/api/registro-cuenta" || path === "/ingresar" || path === "/cuenta" || path.startsWith("/cuenta/") || path.startsWith("/api/enlaces") || path.startsWith("/participacion") || path.startsWith("/admin") || path.startsWith("/api/admin") || path.startsWith("/api/incorporaciones")) {
     secured.headers.set("Cache-Control", "private, no-store");
     secured.headers.set("Referrer-Policy", "no-referrer");
     const vary = new Set((secured.headers.get("Vary") ?? "").split(",").map(value=>value.trim()).filter(Boolean));

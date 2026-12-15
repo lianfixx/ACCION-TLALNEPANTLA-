@@ -13,7 +13,7 @@ const images={async info(){return{format:'image/png',width:1,height:1};},input()
 function multipart(type='application/octet-stream',bytes=png){const form=new FormData();form.set('file',new File([bytes],'prueba.png',{type}));form.set('altText','Imagen de prueba aislada');return form;}
 function role(f,email,value){f.seedAccount(email);f.db.prepare('INSERT INTO user_roles(email,role,created_at,created_by) VALUES(?,?,1,?)').run(email,value,'owner@example.test');}
 function member(f,email=user){f.seedAccount(email);const id=f.db.prepare('SELECT id FROM staff_accounts WHERE email=?').get(email).id;f.db.prepare('INSERT INTO commission_members(id,account_id,commission,role,active,updated_at,updated_by) VALUES(?,?,?,\'member\',1,1,\'owner\')').run(crypto.randomUUID(),id,'gobierno');return id;}
-async function accept(f,email=user){const info=await(await f.call('/api/espacio','GET',undefined,email)).json();const r=await f.call('/api/espacio','POST',{action:'consent',version:'comisiones-2026-10-06.1',noticeToken:info.noticeToken,consent:true},email);assert.equal(r.status,200,await r.clone().text());}
+async function accept(f,email=user){const info=await(await f.call('/api/espacio','GET',undefined,email)).json();const r=await f.call('/api/espacio','POST',{action:'consent',version:'comisiones-2026-11-13.1',noticeToken:info.noticeToken,consent:true},email);assert.equal(r.status,200,await r.clone().text());}
 async function token(f,path='/crear-cuenta',email=null){const html=(await(await f.call(path,'GET',undefined,email)).text()).replaceAll('\\"','"');return html.match(/"noticeToken":"([a-f0-9]{64})"/)[1];}
 function settings(){return{...config,MEMBERSHIP_ENABLED:'0',CONTACT_RETENTION_DAYS:'90',COMMENTS_RETENTION_DAYS:'90',SOCIAL_INSTAGRAM:'',SOCIAL_FACEBOOK:'',SOCIAL_X:'',SOCIAL_YOUTUBE:'',SOCIAL_WHATSAPP:'',DATA_CONTROLLER_LEGAL_BASIS:'',TRANSPARENCY_ADDRESS:''};}
 function revokeAtCommit(f,email,mode='session'){f.beforeBatch=()=>{f.beforeBatch=undefined;f.db.prepare(mode==='role'?'UPDATE user_roles SET revoked_at=1 WHERE email=?':'DELETE FROM staff_sessions WHERE account_id=(SELECT id FROM staff_accounts WHERE email=?)').run(email);};}
@@ -27,9 +27,9 @@ test('partial event dates save as drafts and a complete zero-budget event can be
  r=await f.call('/api/espacio/items/'+id,'PATCH',{...event,action:'edit',expectedUpdatedAt:row.updated_at,venue:'Sala del Comité',endsAt:activity.endsAt,submit:true,details},user);assert.equal(r.status,200,await r.clone().text());assert.equal(f.db.prepare('SELECT status FROM commission_items WHERE id=?').get(id).status,'submitted');
  }finally{f.close();}});
 
-test('six distinct accounts can register from one shared network while identifier quotas remain enforced',async()=>{const f=await createWorkerFixture(config);try{const noticeToken=await token(f);const body={name:'Persona de prueba',password:'una frase privada para pruebas aisladas',adult:true,consent:true,noticeToken};
+test('six distinct accounts can register from one shared network while identifier quotas remain enforced',async()=>{const f=await createWorkerFixture(config);try{const noticeToken=await token(f);const body={name:'Persona de prueba',password:'una frase privada para pruebas aisladas',adult:true,consent:true,noticeToken,'cf-turnstile-response':'isolated-challenge'};
  for(let n=0;n<6;n++){const r=await f.call('/api/registro-cuenta','POST',{...body,email:`member${n}@example.test`,username:`member${n}`},null,{'CF-Connecting-IP':'192.0.2.10'});assert.equal(r.status,201,await r.clone().text());}
- for(let n=1;n<=5;n++){const r=await f.call('/api/registro-cuenta','POST',{...body,email:'member0@example.test',username:'member0'},null,{'CF-Connecting-IP':'192.0.2.10'});assert.equal(r.status,n<5?409:429);}
+ for(let n=1;n<=5;n++){const r=await f.call('/api/registro-cuenta','POST',{...body,email:'member0@example.test',username:'member0'},null,{'CF-Connecting-IP':'192.0.2.10'});assert.equal(r.status,n<5?201:429);}
  assert.equal(f.db.prepare('SELECT count(*) n FROM staff_accounts').get().n,6);
  }finally{f.close();}});
 

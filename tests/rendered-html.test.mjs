@@ -46,7 +46,7 @@ test("renders production metadata and remains indexable", async () => {
   assert.doesNotMatch(html, /codex-preview|noindex|nofollow/i);
   assert.match(html, /property="og:title" content="Acción Política Juvenil Tlalnepantla"/i);
   assert.match(html, /name="twitter:card" content="summary_large_image"/i);
-  assert.match(html, /rel="canonical" href="https:\/\/accion-juvenil-tlalnepantla\.emilianomilla\.chatgpt\.site\/?"/i);
+  assert.match(html, /rel="canonical" href="https:\/\/acciontlalnepantla\.site\/?"/i);
   assert.match(html, /type="application\/ld\+json"/i);
 });
 
@@ -66,7 +66,7 @@ test("publishes crawler rules and a safe sitemap", async () => {
   assert.equal(sitemap.status, 200);
   const sitemapText = await sitemap.text();
   assert.match(sitemapText, /<urlset/);
-  assert.match(sitemapText, /accion-juvenil-tlalnepantla\.emilianomilla\.chatgpt\.site\/participacion/);
+  assert.match(sitemapText, /acciontlalnepantla\.site\/participacion/);
   assert.doesNotMatch(sitemapText, /\/admin|\/api\//);
 });
 
@@ -259,7 +259,7 @@ test("scheduled retention queues a D1 purge through waitUntil", async () => {
       return { bind: (...params) => ({ query, params, all: async()=>({results:[]}) }) };
     },
     async batch(statements) {
-      assert.ok([2,5].includes(statements.length));
+      assert.ok([2,9].includes(statements.length));
       return statements.map(() => ({ success: true, results: [], meta: {} }));
     },
   };
@@ -274,6 +274,8 @@ test("scheduled retention queues a D1 purge through waitUntil", async () => {
   assert.ok(sql.some((query) => /delete from "contact_requests"/i.test(query)));
   assert.ok(sql.some((query) => /delete from "membership_applications"/i.test(query)));
   assert.ok(sql.some((query) => /delete from "rate_limits"/i.test(query)));
+  assert.ok(sql.some((query) => /delete from "enlaces_applications"/i.test(query)));
+  assert.ok(sql.some((query) => /delete from "audit_logs"[^;]*enlaces/i.test(query)), "the history of purged Enlaces applications goes too");
   assert.ok(sql.some((query) => /insert into "audit_logs"/i.test(query)));
 });
 

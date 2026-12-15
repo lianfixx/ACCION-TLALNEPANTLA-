@@ -7,15 +7,18 @@ import { membershipColumns, membershipConfiguration, membershipJson } from "@/li
 import { membershipReadIsCurrent } from "@/lib/membership-read";
 import { membershipConsent, parseMembershipFields, type MembershipApplication } from "@/lib/membership-shared";
 import { consumeRateLimit } from "@/lib/rate-limit";
+import { workspaceSnapshot } from "@/lib/workspace";
+import { workspaceVersion } from "@/lib/workspace-shared";
 
 export async function GET(request:Request) {
   const user = await getStaffIdentity(), email = cleanEmail(user?.email);
   if (!user || !email) return membershipJson({error:"Inicia sesión para consultar tus solicitudes."},{status:401});
   if(!matchesExpectedAccount(request,user.accountId))return membershipJson({error:"La sesión corresponde a otra cuenta. Vuelve a entrar con la cuenta de este formulario."},{status:412});
   try {
-    const result = await getRuntimeEnv().DB!.prepare(`SELECT ${membershipColumns} FROM membership_applications WHERE owner_email=? AND retention_until>? ORDER BY created_at DESC,id DESC LIMIT 25`).bind(email,Date.now()).all<MembershipApplication>();
+    const [result, config] = await Promise.all([getRuntimeEnv().DB!.prepare(`SELECT ${membershipColumns},notice_snapshot AS noticeSnapshot FROM membership_applications WHERE owner_email=? AND retention_until>? ORDER BY created_at DESC,id DESC LIMIT 25`).bind(email,Date.now()).all<MembershipApplication & { noticeSnapshot: string }>(), membershipConfiguration()]);
     if (!await membershipReadIsCurrent(user, result.results.map(application => application.id))) return membershipJson({error:"Tu sesión o el acceso a las solicitudes cambió. Vuelve a entrar para consultarlas."},{status:403});
-    return membershipJson({ applications:result.results });
+    // A correction is accepted only under the very notice the person consented to, not just the same version label.
+    return membershipJson({ applications:result.results.map(({ noticeSnapshot, ...application }) => ({ ...application, noticeCurrent: noticeSnapshot === config.snapshot })) });
   } catch { return membershipJson({error:"No pudimos consultar el registro. Intenta de nuevo."},{status:503}); }
 }
 
@@ -35,6 +38,7 @@ export async function POST(request: Request) {
     const config = await membershipConfiguration();
     if (!config.enabled) return membershipJson({error:"La recepción del registro interno todavía no está abierta."},{status:503});
     if (body.noticeToken !== config.noticeToken) return membershipJson({error:"El aviso cambió. Actualiza la página y revísalo antes de enviar."},{status:409});
+    const workspace = await workspaceSnapshot();
     if (!await consumeRateLimit("membership-create",email,5,60*60*1000)) return membershipJson({error:"Has realizado varios envíos en poco tiempo. Inténtalo más tarde."},{status:429});
     const db=getRuntimeEnv().DB!, now=Date.now(), id=crypto.randomUUID(), reference=`APJ-${crypto.randomUUID().replaceAll("-","").slice(0,12).toUpperCase()}`;
     const guard=sessionWriteGuard(user,now);
@@ -42,6 +46,8 @@ export async function POST(request: Request) {
       db.prepare(`DELETE FROM membership_applications WHERE owner_email=? AND retention_until<=? AND ${guard.sql}`).bind(email,now,...guard.values),
       db.prepare(`INSERT INTO membership_applications (id,owner_email,name,commission,note,profile_json,reference_code,status,notice_version,notice_snapshot,consent_text,consent_at,adult_self_declared,retention_until,created_at,updated_at) SELECT ?,?,?,?,?,?,?,'submitted',?,?,?,?,1,?,?,? WHERE NOT EXISTS (SELECT 1 FROM membership_applications WHERE owner_email=? AND status IN ('submitted','in_review','accepted')) AND ${guard.sql}`).bind(id,email,fields.name,fields.commission,fields.note,fields.profileJson,reference,config.notice.version,config.snapshot,membershipConsent,now,now+config.notice.retentionDays*86400000,now,now,email,...guard.values),
       db.prepare("INSERT INTO membership_events (id,application_id,kind,body,actor_type,actor_email,created_at) SELECT ?,?,'submitted','Solicitud recibida.','applicant',?,? WHERE changes()>0").bind(crypto.randomUUID(),id,email,now),
+      // One consent covers the application and the personal documents: record the expediente notice with the same text.
+      db.prepare("INSERT INTO workspace_consents(id,account_id,version,snapshot,accepted_at) SELECT ?,?,?,?,? WHERE EXISTS (SELECT 1 FROM membership_applications WHERE id=?) ON CONFLICT(id) DO NOTHING").bind(user.accountId+':'+workspace.token,user.accountId,workspaceVersion,workspace.snapshot,now,id),
     ]);
     const record=await db.prepare(`SELECT ${membershipColumns} FROM membership_applications WHERE owner_email=? AND status IN ('submitted','in_review','accepted') AND retention_until>? AND ${guard.sql} LIMIT 1`).bind(email,now,...guard.values).first<MembershipApplication>();
     if(!record)return membershipJson({error:"Tu sesión o solicitud cambió durante el envío. Vuelve a entrar y comprueba el estado antes de enviarla otra vez."},{status:409});
