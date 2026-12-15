@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {createWorkerFixture} from './helpers/worker-fixture.mjs';
+import {enrollSecondFactor,panelLogin} from './helpers/owner-account.mjs';
 const password='cuatro palabras solo para pruebas 72',newPassword='otras palabras solo para pruebas 93';
 const setupToken='a'.repeat(64);
 const config={RATE_LIMIT_SECRET:'isolated-test-secret-'.repeat(3),OWNER_ACCOUNT_EMAIL:'owner@example.test',OWNER_SETUP_HASH:createHash('sha256').update(setupToken).digest('hex'),OWNER_SETUP_EXPIRES_AT:String(Date.now()+86_400_000)};
 const path=a=>`/api/admin/access/${a}`,cookie=r=>r.headers.get('set-cookie')?.split(';')[0];
-async function bootstrap(f){const r=await f.call(path('activate'),'POST',{token:setupToken,username:'owner',password},null);assert.equal(r.status,200,await r.clone().text());return cookie(r);}
-async function login(f,username,pw=password){return f.call(path('login'),'POST',{username,password:pw},null);}
+async function bootstrap(f){const r=await f.call(path('activate'),'POST',{token:setupToken,username:'owner',password},null);assert.equal(r.status,200,await r.clone().text());const session=cookie(r);await enrollSecondFactor(f,session);return session;}
+async function login(f,username,pw=password){return panelLogin(f,username,pw);}
 async function create(f,ownerCookie,role='participant',email='person@example.test',username='persona'){
  const r=await f.call(path('create'),'POST',{email,username,name:'Persona de prueba',role,password,currentPassword:password},null,{cookie:ownerCookie});assert.equal(r.status,200,await r.clone().text());return r;
 }

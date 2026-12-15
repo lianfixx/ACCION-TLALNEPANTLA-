@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createWorkerFixture } from './helpers/worker-fixture.mjs';
-import {ownerPassword,ownerConfig,bootstrapOwner} from './helpers/owner-account.mjs';
+import {ownerPassword,ownerConfig,bootstrapOwner,panelLogin,totpNow} from './helpers/owner-account.mjs';
 
 const approved=JSON.parse(readFileSync(new URL('../docs/registro-aprobado-2026-09-12.json',import.meta.url),'utf8'));
 const migration=readFileSync(new URL('../drizzle/0008_approve_membership_notice.sql',import.meta.url),'utf8');
@@ -37,7 +37,7 @@ test('approved party notice opens reception in env and its data migration preser
 test('a real password session reviews a personal-account application without exposing notes or granting roles',async()=>{
  const f=await createWorkerFixture({...config,...ownerConfig});try{
   await bootstrapOwner(f);
-  const login=await f.call('/api/admin/access/login','POST',{username:'owner',password},null);assert.equal(login.status,200);const admin={cookie:cookie(login)};
+  const login=await panelLogin(f,'owner',password);assert.equal(login.status,200);const admin={cookie:cookie(login)};
   const submission=await f.call('/api/incorporaciones','POST',{...await payload(f),ownerEmail:'owner@example.test',role:'admin',status:'accepted'},person);assert.equal(submission.status,201);
   const item=(await submission.json()).application;assert.equal(item.ownerEmail,person);assert.equal(item.status,'submitted');
   assert.equal((await f.call(`/api/incorporaciones/${item.id}`,'GET',undefined,'stranger@example.test')).status,404);
@@ -73,7 +73,8 @@ test('malformed password attempts cannot spend the account quota and forwarded h
   await bootstrapOwner(f);
   for(let i=0;i<10;i++)assert.equal((await f.call('/api/admin/access/login','POST',{username:'owner',password:'x'.repeat(129)},null)).status,400);
   assert.equal(f.db.prepare("SELECT count(*) n FROM rate_limits WHERE scope='staff-login-account'").get().n,0);
-  const login=await f.call('/api/admin/access/login','POST',{username:'owner',password},null);assert.equal(login.status,200);
+  // Una sola solicitud con contraseña y código, para que la cuenta de intentos por red no cambie.
+  const login=await f.call('/api/admin/access/login','POST',{username:'owner',password,code:totpNow(f.secondFactors.get('owner'),1)},null);assert.equal(login.status,200);
   for(let i=12;i<30;i++)assert.equal((await f.call('/api/admin/access/login','POST',{username:'owner',password:'x'.repeat(129)},null,{'x-forwarded-for':`192.0.2.${i}`})).status,400);
   assert.equal((await f.call('/api/admin/access/login','POST',{username:'other',password},null,{'x-forwarded-for':'198.51.100.1'})).status,429);
   const page=await f.call('/admin/cuenta','GET',undefined,null,{cookie:cookie(login)});assert.equal(page.status,200);assert.equal(page.headers.get('referrer-policy'),'no-referrer');assert.equal(page.headers.get('cache-control'),'private, no-store');assert.match(page.headers.get('content-security-policy'),/frame-ancestors 'none'/);assert.match(page.headers.get('content-security-policy'),/form-action 'self'/);assert.match(page.headers.get('content-security-policy'),/base-uri 'none'/);

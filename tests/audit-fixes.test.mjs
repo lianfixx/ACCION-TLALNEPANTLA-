@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createWorkerFixture } from './helpers/worker-fixture.mjs';
-import { ownerConfig as config, ownerPassword as password, bootstrapOwner as ownerCookie, cookieOf as responseCookie, accountVersions as revision } from './helpers/owner-account.mjs';
+import { ownerConfig as config, ownerPassword as password, bootstrapOwner as ownerCookie, cookieOf as responseCookie, accountVersions as revision, panelLogin } from './helpers/owner-account.mjs';
 
 const nextPassword = 'otra contraseña de prueba para acceso 83';
 const seedRole=(f,email,role='admin')=>f.db.prepare('INSERT INTO user_roles(email,role,created_at,created_by) VALUES(?,?,?,?)').run(email,role,1,'owner@example.test');
@@ -19,9 +19,7 @@ async function createLocal(f, cookie, email, role = 'admin', pw = password) {
 }
 
 async function loginCookie(f, username, pw = password) {
-  const response = await f.call('/api/admin/access/login', 'POST', {
-    username, password: pw,
-  }, null);
+  const response = await panelLogin(f, username, pw);
   assert.equal(response.status, 200, await response.clone().text());
   return responseCookie(response);
 }

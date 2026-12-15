@@ -4,6 +4,7 @@ import { getRuntimeEnv } from './runtime-env';
 import { isConfiguredOwner } from './authz';
 import { cleanEmail, cleanText, noStoreJson } from './security';
 import { cleanUsername, hashPassword, passwordValid } from './staff-auth';
+import { CLEAR_SECOND_FACTOR } from './second-factor';
 
 type Account={password_hash:string|null;id:string;username:string|null;name:string;updated_at:number;credential_version:number;disabled_at:number|null;email_verification_required?:number;email_verified_at?:number|null};
 type Role={role:string;version:number;revokedAt:number|null};
@@ -44,10 +45,11 @@ export async function manageStaffAccess(action:string,input:Record<string,unknow
     .bind(operation,actorEmail,actionName,id,now,email,accountVersion,email,roleVersion,email,roleRow?.revokedAt??null,email,account?.credential_version??null,actorEmail,actorVersion,...sg.values)];
   if(action==='revoke') {
     statements.push(db.prepare(`UPDATE user_roles SET revoked_at=?,revoked_by=?,updated_at=?,updated_by=? WHERE email=? AND ${marker}`).bind(now,actorEmail,now,actorEmail,email,operation));
-    statements.push(db.prepare(`UPDATE staff_accounts SET disabled_at=?,password_hash=NULL,activation_hash=NULL,activation_expires_at=NULL,credential_version=credential_version+1,updated_at=? WHERE email=? AND ${marker}`).bind(now,now,email,operation));
+    statements.push(db.prepare(`UPDATE staff_accounts SET disabled_at=?,password_hash=NULL,activation_hash=NULL,activation_expires_at=NULL,${CLEAR_SECOND_FACTOR},credential_version=credential_version+1,updated_at=? WHERE email=? AND ${marker}`).bind(now,now,email,operation));
   } else {
+    // Restablecer la contraseña también quita el segundo factor: así se recupera quien perdió el teléfono y lo activa de nuevo al entrar.
     if(changesPassword) {
-      if(account)statements.push(db.prepare(`UPDATE staff_accounts SET username=?,name=?,password_hash=?,activation_hash=NULL,activation_expires_at=NULL,credential_version=credential_version+1,disabled_at=NULL,updated_at=? WHERE id=? AND ${marker}`).bind(username,name,hash,now,id,operation));
+      if(account)statements.push(db.prepare(`UPDATE staff_accounts SET username=?,name=?,password_hash=?,activation_hash=NULL,activation_expires_at=NULL,${CLEAR_SECOND_FACTOR},credential_version=credential_version+1,disabled_at=NULL,updated_at=? WHERE id=? AND ${marker}`).bind(username,name,hash,now,id,operation));
       else statements.push(db.prepare(`INSERT INTO staff_accounts(id,email,name,username,password_hash,credential_version,created_at,updated_at) SELECT ?,?,?,?,?,1,?,? WHERE ${marker}`).bind(id,email,name,username,hash,now,now,operation));
     }else statements.push(db.prepare(`UPDATE staff_accounts SET credential_version=credential_version+1,updated_at=? WHERE email=? AND ${marker}`).bind(now,email,operation));
     if(action==='create'||action==='role') {

@@ -7,16 +7,18 @@ import { safeReturnTo } from '@/lib/account-paths';
 import { getRuntimeEnv } from '@/lib/runtime-env';
 import { cleanEmail, jsonBodyErrorResponse, noStoreJson, readJsonBody, requestHasJsonContentType, requestIsSameOrigin, matchesExpectedAccount } from '@/lib/security';
 import { consumeRateLimit, requestNetworkIdentity } from '@/lib/rate-limit';
+import { spendSecondFactor, type SecondFactorRow } from '@/lib/second-factor';
 import { cleanUsername, getStaffIdentity, createStaffSession, hashPassword, passwordValid, secretHash, sessionToken, setSessionCookie, verifyPassword, StaffCapacityError } from '@/lib/staff-auth';
 
-type Account = { id:string;email:string;username:string|null;name:string;password_hash:string|null;credential_version:number;disabled_at:number|null;updated_at:number;activation_hash:string|null;activation_expires_at:number|null;email_verification_required:number;email_verified_at:number|null;self_registered?:number };
+type Account = SecondFactorRow & { id:string;email:string;username:string|null;name:string;password_hash:string|null;credential_version:number;disabled_at:number|null;updated_at:number;activation_hash:string|null;activation_expires_at:number|null;email_verification_required:number;email_verified_at:number|null;self_registered?:number };
 type Context={params:Promise<{action:string}>};
 const reply=(error:string,status=400)=>noStoreJson({error},{status});
 const denied=()=>reply('No tienes acceso a esta función.',403);
 /** Same rule as the panel: a self-registered account never becomes the owner by its email alone. */
-async function landing(email:string,selfRegistered=false) {
+/** Quien tiene rol en el panel y aún no activa el segundo factor va primero a activarlo. */
+async function landing(email:string,selfRegistered=false,secondFactor=false) {
   const role=(isConfiguredOwner(email)&&!selfRegistered)||await getRuntimeEnv().DB!.prepare('SELECT 1 FROM user_roles WHERE email=? AND revoked_at IS NULL').bind(email).first();
-  return role?'/admin':'/mi-comision';
+  return role?(secondFactor?'/admin':'/admin/segundo-factor'):'/mi-comision';
 }
 export async function POST(request:Request,{params}:Context) {
   if(!requestHasJsonContentType(request))return accountJsonRequired(request);
@@ -47,10 +49,18 @@ export async function POST(request:Request,{params}:Context) {
         const valid=await verifyPassword(input.password,account?.password_hash??null);
         if(!valid||!account||account.disabled_at)return reply('El usuario o la contraseña no coinciden. Revisa ambos e inténtalo de nuevo.',401);
         if(account.email_verification_required && !account.email_verified_at)return reply('Confirma tu correo antes de entrar. Si no recibiste el mensaje, solicita otro enlace en Confirmar mi correo.',403);
+        if(account.second_factor_at) {
+          stage='login-second-factor';
+          if(typeof input.code!=='string'||!input.code.trim())return noStoreJson({needCode:true,error:'Escribe el código de 6 dígitos de tu app de autenticación.'},{status:401});
+          if(!await consumeRateLimit('staff-second-factor',account.id,10,10*60_000))return reply('Has realizado varios intentos. Espera unos minutos antes de volver a entrar.',429);
+          const used=await spendSecondFactor(account,input.code);
+          if(!used)return noStoreJson({needCode:true,error:'El código no coincide o ya se usó. Escribe el que muestra ahora tu app, o uno de tus códigos de respaldo.'},{status:401});
+          if(used.kind==='recovery')await audit(account.email,'staff.second_factor_recovery_used',account.id);
+        }
         stage='login-session';
-        const token=await createStaffSession(account.id,account.credential_version);
+        const token=await createStaffSession(account.id,account.credential_version,Boolean(account.second_factor_at));
         await audit(account.email,'staff.login',account.id);
-        return setSessionCookie(noStoreJson({redirect:safeReturnTo(input.returnTo)||await landing(account.email,Boolean(account.self_registered))}),token);
+        return setSessionCookie(noStoreJson({redirect:safeReturnTo(input.returnTo)||await landing(account.email,Boolean(account.self_registered),Boolean(account.second_factor_at))}),token);
       }
       if(typeof input.token!=='string'||!/^[a-f0-9]{64}$/.test(input.token))return reply('Falta el código de activación. Vuelve a abrir el enlace privado completo.');
       if(!cleanUsername(input.username))return reply('Elige un usuario de 3 a 40 letras, números, puntos o guiones.');
@@ -58,7 +68,7 @@ export async function POST(request:Request,{params}:Context) {
       stage='activation';
       const owner=await activateOwner(input);
       if(owner&&'conflict' in owner)return reply('Ese usuario no está disponible. Elige otro; tu enlace sigue vigente.',409);
-      if(owner)return setSessionCookie(noStoreJson({redirect:'/admin/cuenta'}),await createStaffSession(owner.id,owner.credential_version));
+      if(owner)return setSessionCookie(noStoreJson({redirect:'/admin/segundo-factor'}),await createStaffSession(owner.id,owner.credential_version));
       const tokenHash=await secretHash(input.token),now=Date.now(),username=cleanUsername(input.username);
       const account=await db.prepare('SELECT * FROM staff_accounts WHERE activation_hash=? AND activation_expires_at>? AND disabled_at IS NULL').bind(tokenHash,now).first<Account>();
       if(!account)return reply('Este enlace ya se utilizó o venció. Solicita un nuevo acceso a la administración.',410);
@@ -89,7 +99,7 @@ export async function POST(request:Request,{params}:Context) {
         db.prepare('DELETE FROM staff_sessions WHERE account_id=? AND credential_version<? AND EXISTS (SELECT 1 FROM staff_accounts WHERE id=? AND credential_version=? AND updated_at=?)').bind(self.id,self.credential_version+1,self.id,self.credential_version+1,now),
       ]);
       if(!updated.meta.changes)return reply('La cuenta cambió mientras guardabas. Vuelve a entrar.',409);
-      return setSessionCookie(noStoreJson({message:'Tu contraseña quedó guardada. Las sesiones anteriores se cerraron.'}),await createStaffSession(self.id,self.credential_version+1));
+      return setSessionCookie(noStoreJson({message:'Tu contraseña quedó guardada. Las sesiones anteriores se cerraron.'}),await createStaffSession(self.id,self.credential_version+1,Boolean(self.second_factor_at)));
     }
     return await manageStaffAccess(action,input,authorized!.email,self.credential_version,actor);
   }catch(error){

@@ -1,4 +1,4 @@
-import {ownerPassword,ownerConfig,bootstrapOwner,cookieOf,accountVersions} from './helpers/owner-account.mjs';
+import {ownerPassword,ownerConfig,bootstrapOwner,cookieOf,accountVersions,panelLogin} from './helpers/owner-account.mjs';
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createWorkerFixture } from "./helpers/worker-fixture.mjs";
@@ -157,14 +157,14 @@ test("only configured owners manage accounts and revoked editors lose publishing
     seedRole(fixture, "admin@example.test", "admin");
     assert.equal((await fixture.call("/api/admin/access/create", "POST", {email:'editor@example.test',username:'editor',password:ownerPassword,currentPassword:ownerPassword,role:'editor'}, "admin@example.test")).status, 403);
     assert.equal((await manage('create',{email:'editor@example.test',username:'editor',name:'Editor de prueba',password:ownerPassword,role:'editor'})).status,200);
-    const login=await fixture.call('/api/admin/access/login','POST',{username:'editor',password:ownerPassword},null);
+    const login=await panelLogin(fixture,'editor',ownerPassword);
     assert.equal(login.status,200);const editor={cookie:cookieOf(login)};
     assert.equal((await fixture.call("/api/posts", "POST", postFields, null,editor)).status, 201);
     assert.equal((await fixture.call("/api/admin/roles/editor@example.test", "PUT", {role:'admin'})).status,403);
     assert.equal((await manage('revoke',{email:'editor@example.test',...accountVersions(fixture,'editor@example.test')})).status,200);
     assert.equal((await fixture.call("/api/posts", "POST", { ...postFields, slug: "blocked" }, null,editor)).status, 403);
     assert.equal((await manage('create',{email:'editor@example.test',username:'editor',name:'Editor de prueba',password:ownerPassword,role:'editor',...accountVersions(fixture,'editor@example.test')})).status,200);
-    const restored=await fixture.call('/api/admin/access/login','POST',{username:'editor',password:ownerPassword},null);
+    const restored=await panelLogin(fixture,'editor',ownerPassword);
     assert.equal((await fixture.call("/api/posts", "POST", {...postFields,slug:'restored'}, null,{cookie:cookieOf(restored)})).status,201);
     assert.equal((await manage('revoke',{email:'owner@example.test'})).status,400);
   } finally { fixture.close(); }

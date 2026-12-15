@@ -2,11 +2,15 @@ import Link from 'next/link';
 import AccessForm from '../AccessForm';
 import PanMark from '@/app/PanMark';
 import {isCommission} from '@/lib/commissions';
+import {redirect} from 'next/navigation';
+import {panelUserWithoutSecondFactor} from '@/lib/authz';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Entrar', description: 'Entra con tu usuario y contraseña.', robots: { index: false, follow: false, noarchive: true } };
 export default async function StaffLogin({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {
   const params=await searchParams;
+  // Con sesión y rol en el panel pero sin segundo factor, lo que sigue es activarlo.
+  if(await panelUserWithoutSecondFactor())redirect('/admin/segundo-factor');
   let commission='';
   const enlaces=typeof params.returnTo==='string'&&params.returnTo.startsWith('/cuenta/enlaces');
   if(typeof params.returnTo==='string'&&params.returnTo.startsWith('/participacion?')){

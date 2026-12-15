@@ -224,6 +224,13 @@ export const staffAccounts = sqliteTable("staff_accounts", {
   activationHash: text("activation_hash"),
   activationExpiresAt: integer("activation_expires_at"),
   disabledAt: integer("disabled_at"),
+  // Segundo factor (TOTP). La semilla va cifrada; los códigos de respaldo, solo como SHA-256.
+  secondFactorSecret: text("second_factor_secret"),
+  secondFactorAt: integer("second_factor_at"),
+  secondFactorStep: integer("second_factor_step"),
+  secondFactorRecovery: text("second_factor_recovery"),
+  secondFactorPending: text("second_factor_pending"),
+  secondFactorPendingUntil: integer("second_factor_pending_until"),
   createdAt: integer("created_at").notNull(),
   updatedAt: integer("updated_at").notNull(),
 }, table => [uniqueIndex("staff_email_unique").on(table.email), uniqueIndex("staff_username_unique").on(table.username), uniqueIndex("staff_activation_unique").on(table.activationHash)]);
@@ -235,6 +242,7 @@ export const staffSessions = sqliteTable("staff_sessions", {
   createdAt: integer("created_at").notNull(),
   lastSeenAt: integer("last_seen_at").notNull(),
   expiresAt: integer("expires_at").notNull(),
+  secondFactor: integer("second_factor", { mode: "boolean" }).notNull().default(false),
 }, table => [index("staff_sessions_account_idx").on(table.accountId), index("staff_sessions_expiry_idx").on(table.expiresAt)]);
 
 export const staffEmailVerifications = sqliteTable("staff_email_verifications", {

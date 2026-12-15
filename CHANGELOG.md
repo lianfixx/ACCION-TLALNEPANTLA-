@@ -2,6 +2,16 @@
 
 Lo más reciente arriba. Formato y reglas: `ia/PROTOCOLO.md`, sección 3. Cada entrada lleva la línea `Agente:`.
 
+## 2026-12-15 · segundo factor para el panel
+
+- Agente: Claude Code (claude-opus-5-5)
+- Solicitud: Emi, 15/12/2026, en su canal de Castorena, sobre llevar el segundo factor y la revisión completa del Panel de la firma a sus otros paneles: «sí» a la propuesta de ponerlo obligatorio para quien entra al panel de APJ y opcional para participantes. Indicó probar con datos ficticios y no activarlo en sus cuentas reales.
+- Cambios: segundo factor con app de códigos (TOTP de 6 dígitos, 30 segundos, sin reutilizar un código) para toda cuenta con permiso del panel. Al entrar sin él, el panel lleva a `/admin/segundo-factor`, que muestra el código QR, la clave manual y diez códigos de recuperación de un solo uso. El ingreso pide el código después de la contraseña. En Mi cuenta se puede cambiar de teléfono y pedir códigos nuevos. El propietario puede quitar el segundo factor de otra cuenta al restablecerla. La clave se guarda cifrada y los códigos de recuperación solo como huella. Las sesiones ya abiertas siguen válidas, pero sin segundo factor solo llegan a la página para activarlo. El mismo código que en el sitio de la asociación, llevado por separado, sin base, cuentas ni despliegue compartidos.
+- Archivos: `lib/second-factor.ts`, `lib/vendor/qrcode.js` y `qrcode.d.ts`, `lib/staff-auth.ts`, `lib/staff-management.ts`, `lib/authz.ts`, `lib/session-write-guard.ts`, `db/schema.ts`, `drizzle/0020_careful_lady_bullseye.sql` y su `meta`, `app/admin/segundo-factor/`, `app/api/admin/segundo-factor/route.ts`, `app/api/admin/access/[action]/route.ts`, `app/admin/AccessForm.tsx`, `app/admin/AccountSettings.tsx`, `app/admin/cuenta/page.tsx`, `app/admin/ingresar/page.tsx`, `app/admin/page.tsx`, `app/cuenta/page.tsx`, `app/globals.css`, `eslint.config.mjs`, `README.md`, pruebas en `tests/` (nueva `second-factor.test.mjs`) y este registro.
+- Verificación: lint y tipos sin avisos; `npm test` → 235 aprobadas. Recorrido en navegador con datos ficticios en una copia local: activación, código QR, código equivocado, códigos de recuperación, ingreso con y sin código, cambio de teléfono. No se tocó la base de producción.
+- Publicación: no desplegado. La migración `0020` se aplica al desplegar.
+- Pendiente: con la confirmación de Emi, desplegar y aplicar la migración; luego Emi activa su segundo factor escaneando el código.
+
 ## 2026-12-15 · la rama publicada pasa a la principal
 
 - Agente: Claude (claude-fable-5-2)

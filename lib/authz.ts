@@ -16,10 +16,18 @@ export function isConfiguredOwner(email: string) {
 }
 
 export async function currentAuthorizedUser() {
-  return authorizeIdentity(await getStaffIdentity());
+  const user = await roleOf(await getStaffIdentity());
+  // Quien entra al panel tiene que haber activado el segundo factor; hasta entonces no ve ni cambia nada del panel.
+  return user && user.secondFactorAt ? user : null;
 }
 
-async function authorizeIdentity<T extends { email: string; selfRegistered?:boolean }>(user: T | null) {
+/** Cuenta con rol en el panel que todavía no activa el segundo factor. Se manda a activarlo. */
+export async function panelUserWithoutSecondFactor() {
+  const user = await roleOf(await getStaffIdentity());
+  return user && !user.secondFactorAt ? user : null;
+}
+
+async function roleOf<T extends { email: string; selfRegistered?:boolean; secondFactorAt: number | null }>(user: T | null) {
   if (!user) return null;
   const email = user.email.toLowerCase();
   if (user.selfRegistered && configuredAdmins().has(email)) return null;
@@ -31,6 +39,11 @@ async function authorizeIdentity<T extends { email: string; selfRegistered?:bool
   } catch {
     return null;
   }
+}
+
+/** Si el correo tiene rol en el panel (sin consultar la sesión). */
+export async function emailHasPanelRole(email: string, selfRegistered = false) {
+  return Boolean(await roleOf({ email, selfRegistered, secondFactorAt: null }));
 }
 
 export function canPublish(role: SiteRole) {

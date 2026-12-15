@@ -2,7 +2,7 @@ import AdminSessionBoundary from "./AdminSessionBoundary";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getStaffIdentity } from "@/lib/staff-auth";
-import { adminConfigurationPresent, canHandleRequests, canManageRoles, canModerate, canPublish, canViewAudit, currentAuthorizedUser } from "@/lib/authz";
+import { adminConfigurationPresent, canHandleRequests, canManageRoles, canModerate, canPublish, canViewAudit, currentAuthorizedUser, panelUserWithoutSecondFactor } from "@/lib/authz";
 import { dataChannelConfiguration } from "@/lib/privacy-config";
 import type { Metadata } from "next";
 import AdminConsole from "./AdminConsole";
@@ -64,6 +64,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   if (!authorized) {
     // Signed in but without a panel role: explain it instead of sending the person back to the sign-in form.
     if (!await getStaffIdentity()) redirect('/admin/ingresar');
+    if (await panelUserWithoutSecondFactor()) redirect('/admin/segundo-factor');
     return <main className="admin-shell" id="main-content"><section className="admin-lock">
       <strong>{adminConfigurationPresent() ? "Esta cuenta no tiene acceso al panel." : "Falta configurar la cuenta propietaria."}</strong>
       <p>El panel es para las cuentas que autoriza la persona que administra el sitio. Tu solicitud y tus documentos están en Mi comisión.</p>

@@ -70,14 +70,19 @@ export async function createWorkerFixture(overrides = {}) {
     REGISTRATION_TURNSTILE_SITE_KEY:'isolated-site-key',REGISTRATION_TURNSTILE_SECRET_KEY:providerKey,REGISTRATION_TURNSTILE_HOSTNAME:'example.test', ...overrides };
   const ctx = { waitUntil() {}, passThroughOnException() {} };
   const tokens=new Map();
+  const configuredAdmins=new Set([env.ADMIN_EMAILS,env.OWNER_ACCOUNT_EMAIL].filter(Boolean).join(',').split(',').map(item=>item.trim().toLowerCase()).filter(Boolean));
   fixture.seedAccount=(email)=>{
     if(!tokens.has(email)){
       const existing=db.prepare('SELECT id FROM staff_accounts WHERE email=?').get(email);
       const id=existing?.id??crypto.randomUUID(),token=randomBytes(32).toString('hex'),now=Date.now();
       if(!existing)db.prepare('INSERT INTO staff_accounts(id,email,name,password_hash,credential_version,created_at,updated_at) VALUES(?,?,?,?,1,?,?)').run(id,email,email,'scrypt-v1$'+'0'.repeat(32)+'$'+'0'.repeat(64),now,now);
-      db.prepare('INSERT INTO staff_sessions(token_hash,account_id,credential_version,created_at,last_seen_at,expires_at) SELECT ?,id,credential_version,?,?,? FROM staff_accounts WHERE id=?').run(createHash('sha256').update(token).digest('hex'),now,now,now+8*60*60_000,id);
+      // A seeded session stands for someone who already passed the second factor, if the account has one.
+      db.prepare('INSERT INTO staff_sessions(token_hash,account_id,credential_version,created_at,last_seen_at,expires_at,second_factor) SELECT ?,id,credential_version,?,?,?,1 FROM staff_accounts WHERE id=?').run(createHash('sha256').update(token).digest('hex'),now,now,now+8*60*60_000,id);
       tokens.set(email,'__Host-apjt_session='+token);
     }
+    // Seeded panel accounts count as already enrolled; participants keep the factor optional.
+    const panel=configuredAdmins.has(email.toLowerCase())||db.prepare('SELECT 1 FROM user_roles WHERE email=? AND revoked_at IS NULL').get(email.toLowerCase());
+    if(panel)db.prepare('UPDATE staff_accounts SET second_factor_at=? WHERE email=? AND second_factor_at IS NULL').run(Date.now(),email);
     return tokens.get(email);
   };
   fixture.call = (path, method = "GET", body, actor = "owner@example.test", extraHeaders = {}) => worker.fetch(new Request(`https://example.test${path}`, {
