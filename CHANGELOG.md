@@ -2,6 +2,15 @@
 
 Lo más reciente arriba. Formato y reglas: `ia/PROTOCOLO.md`, sección 3. Cada entrada lleva la línea `Agente:`.
 
+## 2026-12-15 · segundo factor publicado
+
+- Agente: Claude Code (claude-opus-5-5)
+- Solicitud: Emi, 15/12/2026, en su canal de Castorena, respondió «Publicar» a la pregunta de publicar el segundo factor en el sitio de APJ.
+- Cambios: migración `0020` aplicada en la base `apj-tlalnepantla` con `wrangler d1 migrations apply --remote` (siete columnas nuevas, sin reescribir datos). Antes se anotó la marca de Time Travel para poder volver atrás. Publicada la versión `4288f717` del Worker `accion-juvenil-tlalnepantla` desde el commit `c8bc4cf`, compilada con 235 pruebas aprobadas.
+- Archivos: CHANGELOG.md.
+- Verificación: en `acciontlalnepantla.site` responden 200 portada, comisiones, agenda, actualidad, participación, enlaces, ingreso, ingreso del panel, privacidad y sitemap; `/admin` y `/admin/segundo-factor` llevan al ingreso, lo que confirma que corre la versión nueva. No se entró con cuentas reales.
+- Pendiente: Emi y quien tenga permiso del panel activan su segundo factor la próxima vez que entren.
+
 ## 2026-12-15 · segundo factor para el panel
 
 - Agente: Claude Code (claude-opus-5-5)
