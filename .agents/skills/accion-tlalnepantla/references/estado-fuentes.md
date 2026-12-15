@@ -12,6 +12,14 @@ Estado observado el **3 de noviembre de 2026**:
 - El código incluía seis comisiones, agenda, publicaciones, registro, cuentas, panel, documentos, actividades, formularios, pruebas y PDFs de operación.
 - La publicación de versión 45 figuraba como despliegue exitoso. Eso no acredita por sí solo cada flujo autenticado, correo, captcha, carga, respaldo o integración.
 
+Estado observado el **15 de diciembre de 2026**, sin sustituir el corte anterior:
+
+- `https://acciontlalnepantla.site/enlaces` dice que la convocatoria Enlaces APJ 2027 y el registro a comisiones están en pausa. El texto de las bases conserva el 6 y el 17 de diciembre.
+- Lo publicado no está en `main`. La pausa quedó en la rama `claude/kind-davinci-64007v`, con último commit del 30 de noviembre. `main` va al 4 de noviembre.
+- Por decisión de Emi del 23 y el 30 de noviembre, comisiones, registros, Enlaces y el programa La ruta pasan a la asociación en constitución, que tiene repositorio propio (`lianfixx/sitio-asociacion`). APJ se conserva activa. No mezclar requisitos ni datos entre ambos.
+- El portal interno `https://ruta.acciontlalnepantla.site` responde. La rama `transfer-ruta` sigue en el remoto y solo Emi puede autorizar borrarla.
+- Emi tiene un panel privado en Claude con lo vigente de APJ y de la asociación por separado, `https://claude.ai/artifact/T7QbLnwUaphVxdr1kVajyb`. Al cerrar un encargo de APJ, actualizar ahí su lado.
+
 Este corte caduca. Revalida antes de afirmar que algo está “actualizado”, “funciona”, “está publicado” o “está confirmado”.
 
 ## Jerarquía de fuentes del proyecto

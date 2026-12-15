@@ -2,6 +2,15 @@
 
 Lo más reciente arriba. Formato y reglas: `ia/PROTOCOLO.md`, sección 3. Cada entrada lleva la línea `Agente:`.
 
+## 2026-12-15 · estado de la skill al 15 de diciembre
+
+- Agente: Claude (claude-fable-5-2)
+- Solicitud: Emi, 15/12/2026: «ve actualizando las skill y audita».
+- Cambios: `estado-fuentes.md` suma el corte del 15 de diciembre. Pausa de Enlaces y del registro vista en el sitio, código publicado fuera de `main`, traslado de La ruta a la asociación, portal activo, rama `transfer-ruta` pendiente y panel privado de proyectos.
+- Archivos: `.agents/skills/accion-tlalnepantla/references/estado-fuentes.md` y este registro.
+- Verificación: sitio y portal consultados el 15/12/2026; ramas leídas del remoto. No se tocó código.
+- Pendiente: llevar a `main` la rama publicada, con autorización de Emi.
+
 ## 2026-11-04 · corrección: puentes de skill con YAML válido
 
 - Agente: Claude Code (sesión en la nube)
