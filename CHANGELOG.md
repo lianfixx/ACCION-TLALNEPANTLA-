@@ -2,6 +2,14 @@
 
 Lo más reciente arriba. Formato y reglas: `ia/PROTOCOLO.md`, sección 3. Cada entrada lleva la línea `Agente:`.
 
+## 2026-12-16 · publicado el aviso que dice a dónde pasa la convocatoria
+
+- Agente: Claude (claude-fable-5-2)
+- Solicitud: Emi, 16/12/2026, «Sí».
+- Cambios: publicada la versión `7a7fe916` del Worker `accion-juvenil-tlalnepantla` desde el commit `5a1cc16`, sin migraciones.
+- Archivos: CHANGELOG.md.
+- Verificación: en `acciontlalnepantla.site` responden 200 portada, enlaces e ingreso del panel, y `/enlaces` muestra la frase nueva.
+
 ## 2026-12-16 · el aviso de pausa dice a dónde pasa la convocatoria
 
 - Agente: Claude (claude-fable-5-2)
