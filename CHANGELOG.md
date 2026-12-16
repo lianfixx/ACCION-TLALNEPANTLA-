@@ -2,6 +2,13 @@
 
 Lo más reciente arriba. Formato y reglas: `ia/PROTOCOLO.md`, sección 3. Cada entrada lleva la línea `Agente:`.
 
+## 2026-12-16 · el aviso de pausa de Enlaces aclara que las fechas quedaron sin efecto
+
+- Agente: Claude (claude-fable-5-2)
+- Solicitud: Emi, 16/12/2026, respondió «Sí» a corregir las bases de Enlaces del sitio público, que seguían mencionando el 6 y el 17 de diciembre.
+- Cambios: el aviso de pausa agrega «Las fechas que aparecen en las bases quedaron sin efecto.». Las bases no se tocan porque son el documento formal del 15 de noviembre. No se nombra a la asociación ni la fecha del 6 de enero; eso espera una confirmación aparte de Emi.
+- Archivos: `lib/enlaces-shared.ts`, `tests/enlaces-pausa.test.mjs`, este registro.
+
 ## 2026-12-15 · segundo factor publicado
 
 - Agente: Claude Code (claude-opus-5-5)

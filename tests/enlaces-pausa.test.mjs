@@ -6,7 +6,7 @@ import {createWorkerFixture} from './helpers/worker-fixture.mjs';
 // The production default is paused; these tests run without overriding it.
 const realNow=Date.now;
 const base={MEMBERSHIP_ENABLED:'0',MEMBERSHIP_RETENTION_DAYS:'90',MEMBERSHIP_NOTICE_APPROVED:'1',MEMBERSHIP_DIRECT_CONSENT:'1',DATA_CONTROLLER_REGIME:'private',DATA_CONTROLLER_NAME:'Responsable de prueba',DATA_CONTROLLER_ADDRESS:'Domicilio de prueba',ARCO_EMAIL:'privacy@example.test',RIGHTS_PROCEDURE:'Procedimiento de prueba aislada.',PRIVACY_NOTICE_VERSION:'registro-test',RATE_LIMIT_SECRET:'r'.repeat(40)};
-const notice='La convocatoria Enlaces APJ 2027 y el registro a comisiones están en pausa. Las postulaciones recibidas se conservan y nadie pierde su lugar. Te avisaremos por correo cuando haya novedades.';
+const notice='La convocatoria Enlaces APJ 2027 y el registro a comisiones están en pausa. Las fechas que aparecen en las bases quedaron sin efecto. Las postulaciones recibidas se conservan y nadie pierde su lugar. Te avisaremos por correo cuando haya novedades.';
 const main=html=>html.slice(html.indexOf('<main'),html.indexOf('</main>')).replaceAll('<!-- -->','');
 const bucket=()=>({files:new Map(),async put(k,v){this.files.set(k,v);return{};},async get(){return{body:new Response(new TextEncoder().encode('%PDF-1.4')).body};},async delete(){}});
 
