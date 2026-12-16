@@ -2,6 +2,13 @@
 
 Lo más reciente arriba. Formato y reglas: `ia/PROTOCOLO.md`, sección 3. Cada entrada lleva la línea `Agente:`.
 
+## 2026-12-16 · corte de estado del 16 de diciembre
+
+- Agente: Claude (claude-fable-5-2)
+- Solicitud: Emi, 16/12/2026: «audita, corrige, mejora… ve actualizando las skill».
+- Cambios: corte nuevo en el estado de la skill con el Cabildo reprogramado, el aviso publicado, el segundo factor y lo que sigue abierto.
+- Archivos: `.agents/skills/accion-tlalnepantla/references/estado-fuentes.md`, este registro.
+
 ## 2026-12-16 · publicado el aviso que dice a dónde pasa la convocatoria
 
 - Agente: Claude (claude-fable-5-2)

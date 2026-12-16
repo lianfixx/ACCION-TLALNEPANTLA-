@@ -2,6 +2,8 @@
 
 ## Corte de auditoría
 
+- Corte del 16 de diciembre de 2026 (Claude, claude-fable-5-2). «Un día en el Cabildo» no se llevó a cabo el 3 de diciembre; Emi lo reprogramó para la primera semana de febrero de 2027, día por fijar. La Posada del 19 y la visita al hospital del 22 siguen por confirmar. El aviso de pausa de Enlaces dice que las fechas de las bases quedaron sin efecto y que la convocatoria pasa a una asociación juvenil en constitución, que la abre el 6 de enero de 2027; publicado como versión `7a7fe916` desde `5a1cc16`. El panel exige segundo factor desde el 15 de diciembre. Abierto: qué pasa con las postulaciones ya recibidas, porque pasarlas a la asociación es una transferencia de datos personales. La computadora en la nube desde la que se publica se quedó sin saldo ese día.
+
 Actualización del **12 de noviembre de 2026** (Claude Code):
 
 - El sitio publicado coincide con la v45 en las rutas revisadas; `/confirmar-correo` responde 404, así que la corrección de registro del 23-oct no está publicada.
