@@ -2,6 +2,14 @@
 
 Lo más reciente arriba. Formato y reglas: `ia/PROTOCOLO.md`, sección 3. Cada entrada lleva la línea `Agente:`.
 
+## 2026-12-16 · el aviso de pausa dice a dónde pasa la convocatoria
+
+- Agente: Claude (claude-fable-5-2)
+- Solicitud: Emi, 16/12/2026, respondió «Sí» a agregar en el sitio que la convocatoria pasó a la asociación, después de que se le advirtió que eso las relaciona en público.
+- Cambios: el aviso agrega «La convocatoria pasa a una asociación juvenil en constitución, que la abrirá el 6 de enero de 2027.». No se escribe el nombre porque es provisional y su sitio todavía no es público.
+- Archivos: `lib/enlaces-shared.ts`, `tests/enlaces-pausa.test.mjs`, este registro.
+- Pendiente: el aviso conserva «Las postulaciones recibidas se conservan». Pasar esas postulaciones a otra persona moral es una transferencia de datos personales y necesita decisión de Emi antes de hacerse.
+
 ## 2026-12-16 · aviso de pausa publicado y «Un día en el Cabildo» reprogramado
 
 - Agente: Claude (claude-fable-5-2)

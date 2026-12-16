@@ -47,7 +47,7 @@ export type EnlacesDocumentCategory = keyof typeof enlacesDocumentCategories;
 export const isEnlacesDocumentCategory = (value: string): value is EnlacesDocumentCategory => Object.hasOwn(enlacesDocumentCategories, value);
 
 /** Shown in /enlaces, /cuenta/enlaces, Participa and Mi comisión while the pause lasts (text approved by Emi, 26-nov-2026). */
-export const enlacesPauseNotice = "La convocatoria Enlaces APJ 2027 y el registro a comisiones están en pausa. Las fechas que aparecen en las bases quedaron sin efecto. Las postulaciones recibidas se conservan y nadie pierde su lugar. Te avisaremos por correo cuando haya novedades.";
+export const enlacesPauseNotice = "La convocatoria Enlaces APJ 2027 y el registro a comisiones están en pausa. Las fechas que aparecen en las bases quedaron sin efecto. La convocatoria pasa a una asociación juvenil en constitución, que la abrirá el 6 de enero de 2027. Las postulaciones recibidas se conservan y nadie pierde su lugar. Te avisaremos por correo cuando haya novedades.";
 
 export const enlacesConsent = "Tengo de 18 a 29 años y presento esta postulación por mí. Autorizo el uso de mis datos, mis cartas y mi identificación oficial para el proceso de selección de Enlaces APJ 2027 y, si resulto seleccionado, para la operación del programa. Sé que esta información puede revelar una vinculación política.";
 export const enlacesPublishConsent = "Autorizo que mi nombre completo se publique en los resultados, junto con la comisión y la plaza o con la universidad o colonia, si resulto seleccionado o suplente.";
