@@ -2,6 +2,14 @@
 
 Lo más reciente arriba. Formato y reglas: `ia/PROTOCOLO.md`, sección 3. Cada entrada lleva la línea `Agente:`.
 
+## 2026-12-16 · aviso de pausa publicado y «Un día en el Cabildo» reprogramado
+
+- Agente: Claude (claude-fable-5-2)
+- Solicitud: Emi, 16/12/2026: «Sí» a corregir el sitio público y, sobre el Cabildo del 3 de diciembre, «No se llevó a cabo, reprograma para primera semana de febrero».
+- Cambios: publicada la versión `d5a14e7a` del Worker `accion-juvenil-tlalnepantla` desde el commit `9ee4857`, sin migraciones. «Un día en el Cabildo» pasa a la primera semana de febrero de 2027, con el día por fijar; quedó anotado en el panel de proyectos y en el calendario de Emi.
+- Archivos: CHANGELOG.md.
+- Verificación: en `acciontlalnepantla.site` responden 200 portada, enlaces, participación e ingreso del panel, y `/enlaces` muestra «Las fechas que aparecen en las bases quedaron sin efecto».
+
 ## 2026-12-16 · el aviso de pausa de Enlaces aclara que las fechas quedaron sin efecto
 
 - Agente: Claude (claude-fable-5-2)
