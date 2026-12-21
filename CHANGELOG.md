@@ -2,6 +2,14 @@
 
 Lo más reciente arriba. Formato y reglas: `ia/PROTOCOLO.md`, sección 3. Cada entrada lleva la línea `Agente:`.
 
+## 2026-12-21 · corte de estado del 21 de diciembre
+
+- Agente: Claude (claude-fable-5-2)
+- Solicitud: Emi, 21/12/2026: la Posada no se hizo, el hospital tampoco, «igual para enero», y «nuestra primera actividad sería el 6 de enero en Reyes»; pidió auditar que todo funcione.
+- Cambios: corte nuevo en el estado de la skill. Sin cambios de código.
+- Archivos: `.agents/skills/accion-tlalnepantla/references/estado-fuentes.md`, este registro.
+- Verificación: respuestas 200 del sitio público comprobadas ese día.
+
 ## 2026-12-16 · corte de estado del 16 de diciembre
 
 - Agente: Claude (claude-fable-5-2)
