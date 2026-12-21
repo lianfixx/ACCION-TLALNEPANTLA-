@@ -2,6 +2,15 @@
 
 Lo más reciente arriba. Formato y reglas: `ia/PROTOCOLO.md`, sección 3. Cada entrada lleva la línea `Agente:`.
 
+## 2026-12-21 · Panel privado solo con lo de APJ
+
+- Agente: Claude (claude-opus-5-6)
+- Solicitud: Emi, 21/12/2026: que «no se repitan en los paneles las cosas y sus funciones».
+- Cambios: el panel privado deja de llevar lo de la asociación y las fechas que ya viven en el espacio de ella. El estado de la skill lo explica. Sin cambios de código del sitio.
+- Archivos: `.agents/skills/accion-tlalnepantla/references/estado-fuentes.md`, este registro.
+- Verificación: 135 comprobaciones del panel en escritorio, teléfono y modo oscuro.
+- Pendiente: marcar en La ruta las actividades que ya no se llevan ahí, que espera el sí de Emi.
+
 ## 2026-12-21 · La ruta reactivada y estado al día
 
 - Agente: Claude (claude-opus-5-6)

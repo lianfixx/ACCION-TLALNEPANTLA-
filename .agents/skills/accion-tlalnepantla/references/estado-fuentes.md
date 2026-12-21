@@ -34,7 +34,8 @@ Estado observado el **15 de diciembre de 2026**, sin sustituir el corte anterior
 - Lo publicado no está en `main`. La pausa quedó en la rama `claude/kind-davinci-64007v`, con último commit del 30 de noviembre. `main` va al 4 de noviembre.
 - Por decisión de Emi del 23 y el 30 de noviembre, comisiones, registros, Enlaces y el programa La ruta pasan a la asociación en constitución, que tiene repositorio propio (`lianfixx/sitio-asociacion`). APJ se conserva activa. No mezclar requisitos ni datos entre ambos.
 - El portal interno `https://ruta.acciontlalnepantla.site` responde. La rama `transfer-ruta` sigue en el remoto y solo Emi puede autorizar borrarla.
-- Emi tiene un panel privado en Claude con lo vigente de APJ y de la asociación por separado, `https://claude.ai/artifact/T7QbLnwUaphVxdr1kVajyb`. Al cerrar un encargo de APJ, actualizar ahí su lado.
+- Emi tiene un panel privado en Claude, `https://claude.ai/artifact/T7QbLnwUaphVxdr1kVajyb`. Desde el 21 de diciembre lleva solo lo de APJ, con cómo va, pendientes, accesos, material y personas. Al cerrar un encargo de APJ, actualizarlo.
+- Las actividades que pasaron a la asociación se llevan solo en el espacio de ella, con sus fechas y documentos. La ruta conserva los documentos originales y todavía muestra las fechas anteriores.
 
 Este corte caduca. Revalida antes de afirmar que algo está “actualizado”, “funciona”, “está publicado” o “está confirmado”.
 
