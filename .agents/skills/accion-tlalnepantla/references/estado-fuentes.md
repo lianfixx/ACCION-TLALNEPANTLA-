@@ -35,7 +35,8 @@ Estado observado el **15 de diciembre de 2026**, sin sustituir el corte anterior
 - Por decisión de Emi del 23 y el 30 de noviembre, comisiones, registros, Enlaces y el programa La ruta pasan a la asociación en constitución, que tiene repositorio propio (`lianfixx/sitio-asociacion`). APJ se conserva activa. No mezclar requisitos ni datos entre ambos.
 - El portal interno `https://ruta.acciontlalnepantla.site` responde. La rama `transfer-ruta` sigue en el remoto y solo Emi puede autorizar borrarla.
 - Emi tiene un panel privado en Claude, `https://claude.ai/artifact/T7QbLnwUaphVxdr1kVajyb`. Desde el 21 de diciembre lleva solo lo de APJ, con cómo va, pendientes, accesos, material y personas. Al cerrar un encargo de APJ, actualizarlo.
-- Las actividades que pasaron a la asociación se llevan solo en el espacio de ella, con sus fechas y documentos. La ruta conserva los documentos originales y todavía muestra las fechas anteriores.
+- Las actividades que pasaron a la asociación se llevan solo en el espacio de ella, con sus fechas y documentos. La ruta conserva los documentos originales, y desde el 21 de diciembre esas actividades dicen «Pasó a Nepantla Joven» y ya no llevan fecha ahí. Solo sigue abierto el show de magia para todo público.
+- Desde el 21 de diciembre hay una revisión diaria en GitHub, `.github/workflows/revision-diaria.yml`. Si algo no responde abre un aviso en Issues. GitHub apaga las revisiones programadas de un repositorio público tras 60 días sin cambios.
 
 Este corte caduca. Revalida antes de afirmar que algo está “actualizado”, “funciona”, “está publicado” o “está confirmado”.
 

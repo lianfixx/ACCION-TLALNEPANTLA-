@@ -2,6 +2,14 @@
 
 Lo más reciente arriba. Formato y reglas: `ia/PROTOCOLO.md`, sección 3. Cada entrada lleva la línea `Agente:`.
 
+## 2026-12-21 · Revisión diaria y La ruta sin fechas repetidas
+
+- Agente: Claude (claude-opus-5-6)
+- Solicitud: Emi, 21/12/2026: «te autorizo lo demás», sobre la revisión diaria automática y las actividades que ya no se llevan en La ruta.
+- Cambios: revisión diaria del sitio y del portal, con aviso en Issues si algo falla. En La ruta, ocho actividades dicen «Pasó a Nepantla Joven» y la Posada «No se realizó»; se les quitaron fechas y pendientes, y conservan sus documentos. Sin cambios de código del sitio.
+- Archivos: `.github/workflows/revision-diaria.yml`, `.agents/skills/accion-tlalnepantla/references/estado-fuentes.md`, este registro.
+- Verificación: consulta directa a la base de La ruta después del cambio; la revisión se corrió en GitHub.
+
 ## 2026-12-21 · Panel privado solo con lo de APJ
 
 - Agente: Claude (claude-opus-5-6)

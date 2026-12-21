@@ -1,0 +1,59 @@
+name: Revisión diaria
+
+# Todos los días comprueba que el sitio de APJ y el portal La ruta sigan en pie.
+# Pregunta a la base de verdad, porque la portada puede responder aunque la base esté dormida.
+# Si algo falla abre un aviso en Issues, y GitHub se lo manda por correo a Emi. Autorizado por Emi el 21/12/2026.
+on:
+  schedule:
+    - cron: "23 13 * * *" # 7:23 en Ciudad de México
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Comprobar
+        id: comprobar
+        shell: python3 {0}
+        run: |
+          import os, re, time, urllib.request, urllib.error
+          def pide(url, cabeceras=None):
+              for intento in range(3):
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(url, headers={"user-agent": "revision-diaria", **(cabeceras or {})}), timeout=30) as r:
+                          return r.status, r.read().decode("utf-8", "replace")
+                  except urllib.error.HTTPError as e:
+                      if e.code < 500 or intento == 2: return e.code, ""
+                  except Exception as e:
+                      if intento == 2: return 0, str(e)
+                  time.sleep(20)
+          fallas = []
+          def exige(nombre, bien, detalle):
+              print(("bien   " if bien else "FALLA  ") + nombre + ", " + detalle)
+              if not bien: fallas.append("- " + nombre + ", " + detalle)
+          for nombre, url in (("Sitio público", "https://acciontlalnepantla.site/"), ("Página de Enlaces", "https://acciontlalnepantla.site/enlaces")):
+              e, cuerpo = pide(url); exige(nombre, e == 200 and len(cuerpo) > 1000, f"respondió {e}")
+          ruta = "https://ruta.acciontlalnepantla.site"
+          e, cuerpo = pide(ruta + "/"); exige("Portal La ruta", e == 200, f"respondió {e}")
+          e, app = pide(ruta + "/app.js"); base = re.search(r"https://[a-z]{20}\.supabase\.co", app); llave = re.search(r"eyJ[\w-]+\.eyJ[\w-]+\.[\w-]+|sb_publishable_[\w-]+", app)
+          exige("Programa de La ruta", e == 200 and bool(base and llave), f"respondió {e}")
+          if base and llave:
+              e, cuerpo = pide(base[0] + "/rest/v1/events?select=id&limit=1", {"apikey": llave[0]})
+              exige("Base de La ruta despierta y cerrada sin sesión", e in (200, 401) and '"id"' not in cuerpo, f"respondió {e}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as s: s.write("fallas<<FIN\n" + "\n".join(fallas) + "\nFIN\n")
+          raise SystemExit(1 if fallas else 0)
+      - name: Avisar
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FALLAS: ${{ steps.comprobar.outputs.fallas }}
+          LIGA: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          titulo="La revisión diaria encontró una falla"
+          cuerpo="$(printf '%s\n\nDetalle en %s' "$FALLAS" "$LIGA")"
+          abierto="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "$titulo in:title" --json number --jq '.[0].number // empty')"
+          if [ -n "$abierto" ]; then gh issue comment "$abierto" --repo "$GITHUB_REPOSITORY" --body "$cuerpo"; else gh issue create --repo "$GITHUB_REPOSITORY" --title "$titulo" --body "$cuerpo"; fi
