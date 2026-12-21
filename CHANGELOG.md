@@ -2,6 +2,15 @@
 
 Lo más reciente arriba. Formato y reglas: `ia/PROTOCOLO.md`, sección 3. Cada entrada lleva la línea `Agente:`.
 
+## 2026-12-21 · La ruta reactivada y estado al día
+
+- Agente: Claude (claude-opus-5-6)
+- Solicitud: Emi, 21/12/2026: «verifica que absolutamente TODO lo que te he pedido ya sirva, funcione».
+- Cambios: corte nuevo en el estado de la skill. La base del portal La ruta estaba pausada por falta de uso y se reactivó; sus eventos quedaron al día. Sin cambios de código.
+- Archivos: `.agents/skills/accion-tlalnepantla/references/estado-fuentes.md`, este registro.
+- Verificación: 235 pruebas del sitio aprobadas; páginas y enlaces públicos responden; los servicios de cuentas y datos del portal responden.
+- Sin comprobar: el ingreso con la cuenta de Emi en el portal.
+
 ## 2026-12-21 · corte de estado del 21 de diciembre
 
 - Agente: Claude (claude-fable-5-2)
