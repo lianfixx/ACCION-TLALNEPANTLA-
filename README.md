@@ -1,6 +1,8 @@
 # Acción Política Juvenil Tlalnepantla
 
-Sitio público y administración editorial. Portada, agenda, publicaciones, imágenes, opiniones moderadas y seguimiento de solicitudes. Código React/Vinext con Worker, Cloudflare D1 y R2 a través de Sites.
+Sitio público y administración editorial. Portada, agenda, publicaciones, imágenes, opiniones moderadas y seguimiento de solicitudes. Código React/Vinext con Worker, D1 y R2 en la cuenta de Cloudflare de Emi.
+
+El repositorio trae tres piezas. El sitio público en la raíz, el portal interno en [`la-ruta/`](la-ruta/README.md) y el panel privado de Emi en [`panel/`](panel/README.md). Quien llegue nuevo, persona u otra IA, empieza por la guía de entrega, [`docs/ENTREGA.md`](docs/ENTREGA.md).
 
 ## Estado comprobable
 
@@ -23,9 +25,9 @@ Contacto y comentarios públicos siguen desactivados. Guardar ajustes no los act
 
 ## Datos y despliegue
 
-`db/schema.ts` define el esquema; `drizzle/` conserva migraciones incrementales. La migración 0005 añade ajustes y entradas de expedientes; no reescribe tablas existentes. `.openai/hosting.json` vincula el proyecto y sus bindings D1/R2. No contiene credenciales.
+`db/schema.ts` define el esquema; `drizzle/` conserva migraciones incrementales. La migración 0005 añade ajustes y entradas de expedientes; no reescribe tablas existentes. `.openai/hosting.json` solo declara los nombres de los bindings D1/R2. No contiene credenciales. Los recursos reales se dan al compilar con las variables `APJ_*` de `.env.example`.
 
-El Worker ofrece un manejador programado para purga y un endpoint manual administrativo. El disparador diario está empaquetado; falta acreditar su ejecución real por el proveedor. Un respaldo completo debe incluir D1, objetos R2 y configuración, con restauración comprobada; no se ha implementado ese proceso externo. El alojamiento conserva Sites. La autenticación de la aplicación utiliza sus propias cuentas.
+El Worker ofrece un manejador programado para purga y un endpoint manual administrativo. El disparador diario está empaquetado; falta acreditar su ejecución real por el proveedor. Un respaldo completo debe incluir D1, objetos R2 y configuración, con restauración comprobada; no se ha implementado ese proceso externo. Desde el 13 de noviembre de 2026 el sitio se publica en Cloudflare y ya no en Sites; la historia está en `docs/migracion-cloudflare.md`. La autenticación de la aplicación utiliza sus propias cuentas.
 
 ## Desarrollo y verificación
 

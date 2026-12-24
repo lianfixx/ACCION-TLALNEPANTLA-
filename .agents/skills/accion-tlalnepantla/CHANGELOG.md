@@ -1,5 +1,11 @@
 # Cambios de la skill accion-tlalnepantla
 
+## 1.2.0 · 2026-12-24
+
+- Agente: Claude (claude-opus-5-6)
+- Solicitud: Emi, 24/12/2026: «Revisa que todo esté actualizado completamente en la skill de GitHub en el que va», «todo el código para poder utilizarlo ya sea con otro programador, con otra inteligencia artificial».
+- Cambios: la skill dice dónde está el código de La ruta y del panel, corrige el alojamiento, que ya no es Sites, y manda a la guía de entrega. Estado con corte del 24 de diciembre. El método no cambia.
+
 ## 1.1.2 · 2026-11-12
 
 - Agente: Claude Code

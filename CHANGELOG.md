@@ -2,6 +2,16 @@
 
 Lo más reciente arriba. Formato y reglas: `ia/PROTOCOLO.md`, sección 3. Cada entrada lleva la línea `Agente:`.
 
+## 2026-12-24 · El código de La ruta y del panel, y guía de entrega
+
+- Agente: Claude (claude-opus-5-6)
+- Solicitud: Emi, 24/12/2026: «Revisa que todo esté actualizado completamente en la skill de GitHub en el que va. Bien auditado», «todo el código para poder utilizarlo ya sea con otro programador, con otra inteligencia artificial, y que no falte absolutamente nada».
+- Cambios: entra el portal La ruta completo en `la-ruta/`, página, correos, base, permisos, configuración y pruebas. Su archivo de origen nunca se había guardado y se recuperó de lo publicado. Entra el programa del panel privado en `panel/`, sin sus datos. Nueva guía `docs/ENTREGA.md` y `.env.example` sin valores. README y skill dejan de decir que el sitio vive en Sites. Las cuentas de prueba del portal usan contraseñas al azar.
+- Archivos: `la-ruta/`, `panel/`, `docs/ENTREGA.md`, `.env.example`, `README.md`, `eslint.config.mjs`, `tsconfig.json`, la skill y este registro.
+- Verificación: desde una copia limpia, 235 de 235 pruebas, estilo y tipos sin errores. La ruta compila a un programa equivalente al publicado y su pantalla de ingreso abre sin errores; sus tablas y permisos, 94 de 94 iguales a los de producción; sus reglas de fechas dan lo mismo en el portal y en la prueba en 800 casos. Sin llaves, correos personales ni teléfonos en lo que se sube.
+- No ejecutado: `la-ruta/pruebas/e2e.mjs`, porque crea cuentas y manda correos en la base real.
+- Pendiente: los documentos originales de La ruta no se suben porque este repositorio es público. Emi decide si lo vuelve privado o si les da un lugar aparte. No se publicó nada nuevo en los sitios.
+
 ## 2026-12-21 · Revisión diaria y La ruta sin fechas repetidas
 
 - Agente: Claude (claude-opus-5-6)

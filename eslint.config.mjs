@@ -14,6 +14,9 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Código QR de terceros, copiado sin cambios.
     "lib/vendor/**",
+    // Portal La ruta y panel privado. Son páginas sueltas en JavaScript, con su propio paquete.
+    "la-ruta/**",
+    "panel/**",
   ]),
 ]);
 

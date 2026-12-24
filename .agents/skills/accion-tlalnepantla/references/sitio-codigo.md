@@ -4,7 +4,10 @@
 
 - Sitio público: `https://acciontlalnepantla.site`
 - Repositorio: `https://github.com/lianfixx/ACCION-TLALNEPANTLA-`
-- Proyecto: React 19, Next/Vinext, Worker de Cloudflare, D1 y R2 a través de Sites.
+- Proyecto: React 19, Next/Vinext, Worker, D1 y R2 en la cuenta de Cloudflare de Emi desde el 13 de noviembre de 2026.
+- Portal interno La ruta: `https://ruta.acciontlalnepantla.site`, código en `la-ruta/`.
+- Panel privado de Emi: código en `panel/`.
+- Guía para instalar, probar, publicar y entregar todo: `docs/ENTREGA.md`.
 
 Antes de cambiar algo, lee `AGENTS.md`, `README.md`, `.openai/hosting.json`, `package.json` y la documentación relacionada con el módulo. Inspecciona el estado publicado y no supongas que la rama, el repositorio y producción coinciden.
 

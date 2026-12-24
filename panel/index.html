@@ -1,0 +1,393 @@
+<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style></head><body><title>Panel de Acción Política Juvenil</title>
+<meta name="claude:search" content="Panel privado de Emi para Acción Política Juvenil Tlalnepantla. Tiene cómo va, pendientes, accesos, material y personas. Las actividades originales están en La ruta. Lo de Nepantla Joven no está aquí, vive en su propio espacio y se abre desde un botón.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Public+Sans:wght@400;500;600&display=swap">
+<style>
+/* Una columna con mucho aire. Solo lo de APJ, una sección a la vez y nada de botones hasta que se pide editar. */
+:root {
+  --bg: #ffffff; --ink: #101815; --muted: #5b6964; --line: #e2e8e5; --soft: #f3f6f4;
+  --apj: #253775; --danger: #a3261d; --on-accent: #ffffff;
+  --accent: var(--apj);
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "Public Sans", "Segoe UI", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d1211; --ink: #e9eeec; --muted: #9aa8a2; --line: #232c29; --soft: #151c1a;
+  --apj: #a9bcf3; --danger: #f08a80; --on-accent: #0d1211; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0d1211; --ink: #e9eeec; --muted: #9aa8a2; --line: #232c29; --soft: #151c1a;
+  --apj: #a9bcf3; --danger: #f08a80; --on-accent: #0d1211; color-scheme: dark }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.page { max-width: 960px; margin: 0 auto; padding-block: 24px 96px;
+  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+
+/* Barra superior */
+.bar { display: flex; align-items: center; gap: 16px; }
+.bar canvas { width: 36px; height: 36px; flex: none; }
+.bar .name { font-family: var(--display); font-weight: 600; font-size: 15px; color: var(--muted); flex: 1; min-width: 0; }
+.search { width: 220px; max-width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 2px; background: var(--bg); font-size: 15px; }
+.search::placeholder { color: var(--muted); }
+.quiet { background: none; border: 1px solid var(--line); border-radius: 2px; padding: 8px 12px; font-size: 15px; color: var(--muted); white-space: nowrap; }
+.quiet:hover { color: var(--ink); border-color: var(--muted); }
+.quiet[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
+/* La puerta al otro proyecto */
+.puerta { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border: 1px solid var(--ink); border-radius: 2px; text-decoration: none; font-size: 15px; font-weight: 500; white-space: nowrap; }
+.puerta:hover { background: var(--ink); color: var(--bg); }
+.marco { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; margin-top: 40px; }
+
+/* Secciones */
+.tabs { display: flex; gap: 24px; margin-top: 24px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { background: none; border: 0; padding: 8px 0; font-size: 15px; font-weight: 500; color: var(--muted); white-space: nowrap; border-bottom: 2px solid transparent; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.tabs .n { font-variant-numeric: tabular-nums; margin-left: 6px; font-weight: 400; }
+
+main { margin-top: 48px; min-height: 50vh; }
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: 40px; line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 20px; line-height: 1.25; }
+h2.sec { font-size: 28px; letter-spacing: -0.01em; }
+h3 { font-family: var(--display); font-weight: 600; font-size: 15px; color: var(--muted); }
+.lead { font-size: 20px; line-height: 1.45; color: var(--muted); margin-top: 16px; max-width: 34em; }
+.block { margin-top: 56px; }
+.block > .head { padding-bottom: 12px; border-bottom: 1px solid var(--ink); margin-bottom: 0; }
+.group { margin-top: 32px; }
+.block .group:first-of-type { margin-top: 24px; }
+.group > h3 { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 56px; }
+
+/* Renglones */
+.it { display: flex; gap: 16px; align-items: flex-start; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.it .b { flex: 1; min-width: 0; }
+.it .t { font-weight: 600; overflow-wrap: anywhere; }
+.it a.t { text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.it a.t:hover { color: var(--accent); text-decoration-color: var(--accent); }
+.it .nt { color: var(--muted); font-size: 15px; margin-top: 2px; overflow-wrap: anywhere; }
+.it input[type="checkbox"] { flex: none; width: 18px; height: 18px; margin: 4px 0 0; accent-color: var(--accent); }
+.it.done .t { color: var(--muted); font-weight: 400; text-decoration: line-through; }
+.it .now { color: var(--accent); font-size: 13px; font-weight: 600; margin-left: 8px; white-space: nowrap; }
+.link { background: none; border: 0; padding: 2px 0; font-size: 14px; color: var(--muted); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; white-space: nowrap; }
+.link:hover { color: var(--ink); text-decoration-color: var(--ink); }
+.ed { display: none; }
+body[data-editar="1"] .ed { display: inline; }
+.more { display: inline-block; margin-top: 16px; }
+details { margin-top: 24px; }
+summary { cursor: pointer; font-size: 15px; color: var(--muted); padding: 8px 0; }
+.estado li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.estado li:first-child { border-top: 1px solid var(--ink); }
+.who { display: flex; justify-content: space-between; gap: 16px; width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 16px 0; text-align: left; }
+.who:hover .t { color: var(--accent); }
+.who .c { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 15px; }
+.empty { color: var(--muted); padding: 24px 0; }
+.skeleton div { height: 18px; background: var(--soft); border-radius: 2px; margin: 20px 0; }
+.skeleton div:first-child { height: 44px; width: 60%; } .skeleton div:nth-child(3) { width: 80%; }
+
+/* Edición */
+dialog { border: 1px solid var(--line); border-radius: 2px; background: var(--bg); color: var(--ink); padding: 32px; width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 32px); }
+dialog::backdrop { background: rgba(8, 12, 11, .5); }
+dialog h2 { margin-bottom: 24px; }
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px; }
+.field label, fieldset legend { font-size: 14px; font-weight: 600; }
+.field input, .field select, .field textarea { padding: 8px 12px; border: 1px solid var(--line); border-radius: 2px; background: var(--bg); width: 100%; font-size: 16px; }
+.inline { display: flex; gap: 8px; align-items: center; font-size: 15px; margin-bottom: 16px; }
+fieldset { border: 0; padding: 0; margin: 0 0 16px; }
+.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px 16px; margin-top: 8px; }
+.people label { display: flex; gap: 8px; font-size: 15px; font-weight: 400; align-items: flex-start; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-top: 8px; }
+.primary { background: var(--accent); border: 1px solid var(--accent); color: var(--on-accent); border-radius: 2px; padding: 8px 20px; font-weight: 600; font-size: 15px; }
+.primary[disabled] { opacity: .6; cursor: progress; }
+.cambios { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.err { color: var(--danger); font-size: 14px; margin-bottom: 8px; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); background: var(--ink); color: var(--bg); padding: 8px 16px; border-radius: 2px; font-size: 14px; max-width: calc(100vw - 32px); overflow-wrap: anywhere; user-select: all; }
+footer { margin-top: 96px; color: var(--muted); font-size: 13px; }
+
+@media (max-width: 720px) {
+  body { font-size: 16px; }
+  .bar { flex-wrap: wrap; }
+  .search { order: 3; width: 100%; }
+  .marco { margin-top: 32px; }
+  main { margin-top: 32px; }
+  h1 { font-size: 32px; }
+  .lead { font-size: 18px; }
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  .block { margin-top: 40px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .puerta, .tabs button, .quiet, .it a.t, .link { transition: color .15s ease, border-color .15s ease, background-color .15s ease; }
+}
+
+</style>
+
+<div class="page">
+  <div class="bar">
+    <canvas id="figura" width="72" height="72" aria-hidden="true"></canvas>
+    <p class="name">Panel privado de Emi</p>
+    <input class="search" id="buscar" type="search" placeholder="Buscar" aria-label="Buscar en el panel" autocomplete="off">
+    <button type="button" class="quiet" id="editar" aria-pressed="false">Editar</button>
+  </div>
+
+  <div class="marco">
+    <h1>Acción Política Juvenil</h1>
+    <a class="puerta" href="https://nepantla-equipo.pages.dev" target="_blank" rel="noopener">Abrir Nepantla Joven</a>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
+
+  <main id="main"><div class="skeleton" aria-label="Cargando el panel"><div></div><div></div><div></div></div></main>
+  <footer id="pie"></footer>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlg-t">
+  <form id="frm" novalidate>
+    <h2 id="dlg-t">Agregar</h2>
+    <div class="field"><label for="f-titulo">Título</label><input id="f-titulo" maxlength="160"></div>
+    <div class="field" id="w-url"><label for="f-url">Enlace, si tiene</label><input id="f-url" type="url" inputmode="url" placeholder="https://"></div>
+    <div class="field" id="w-de"><label for="f-de">A quién le toca</label><select id="f-de"><option value="emi">A ti</option><option value="claude">A Claude</option></select></div>
+    <div class="field" id="w-nota"><label for="f-nota">Nota corta</label><textarea id="f-nota" rows="2" maxlength="300"></textarea></div>
+    <div class="field" id="w-grupo"><label for="f-grupo">Grupo</label><input id="f-grupo" list="f-grupos" maxlength="60"><datalist id="f-grupos"></datalist></div>
+    <label class="inline" id="w-urgente"><input type="checkbox" id="f-urgente"> Es urgente, va primero</label>
+    <fieldset id="w-con"><legend>Tiene que ver con</legend><div class="people" id="f-con"></div></fieldset>
+    <p class="err" id="f-err" hidden></p>
+    <div class="acts">
+      <button type="button" class="link" id="f-quitar" style="color:var(--danger)">Quitar</button>
+      <span style="display:flex; gap:16px; align-items:center;"><button type="button" class="link" id="f-cancelar">Cancelar</button><button type="submit" class="primary" id="f-guardar">Guardar</button></span>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var P = "apj";
+  var TABS = [["inicio", "Inicio"], ["accesos", "Accesos"], ["material", "Material"], ["personas", "Personas"]];
+  var TIPOS = { estado: "una línea de estado", enlaces: "un acceso", presentaciones: "una presentación", documentos: "un documento", pendientes: "un pendiente", personas: "una persona" };
+  var MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+
+  var E = { tab: "inicio", persona: null, texto: "", editar: false, datos: {}, listo: false, sinBase: false, db: null, edit: null };
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { if (k === "text") n.textContent = attrs[k]; else if (k === "class") n.className = attrs[k]; else n.setAttribute(k, attrs[k]); });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(c); });
+    return n;
+  }
+  function partes(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? { a: m[1], m: Number(m[2]) - 1, d: Number(m[3]) } : null; }
+  function fechaLarga(s) { var p = partes(s); return p ? p.d + " de " + MESES[p.m] + " de " + p.a : ""; }
+  function hoy() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function seguro(u) { return typeof u === "string" && /^https:\/\//.test(u); }
+  function avisar(msg) { var t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(avisar.k); avisar.k = setTimeout(function () { t.hidden = true; }, 4200); }
+  function items(tipo) { var d = E.datos[P + "-" + tipo]; return d && Array.isArray(d.items) ? d.items : []; }
+  function con(it, pid) { return Array.isArray(it.con) && it.con.indexOf(pid) >= 0; }
+  function coincide(it) { return ((it.titulo || "") + " " + (it.nota || "") + " " + (it.grupo || "")).toLowerCase().indexOf(E.texto) >= 0; }
+
+  /* Piezas */
+  function editBtn(tipo, it) { var b = el("button", { type: "button", class: "link ed", text: "Editar", "aria-label": "Editar " + (it.titulo || "") }); b.addEventListener("click", function () { abrir(tipo, it); }); return b; }
+  function addBtn(tipo) { var b = el("button", { type: "button", class: "link ed", text: "Agregar " + TIPOS[tipo] }); b.addEventListener("click", function () { abrir(tipo, null); }); return b; }
+  function fila(tipo, it) {
+    var cuerpo = el("div", { class: "b" });
+    var t = seguro(it.url) ? el("a", { class: "t", href: it.url, target: "_blank", rel: "noopener", text: it.titulo || "Sin título" }) : el("span", { class: "t", text: it.titulo || "Sin título" });
+    cuerpo.appendChild(t);
+    if (tipo === "pendientes" && it.urgente && !it.hecho) cuerpo.appendChild(el("span", { class: "now", text: "Urgente" }));
+    if (it.nota) cuerpo.appendChild(el("p", { class: "nt", text: it.nota }));
+    var li = el("li", { class: "it" });
+    if (tipo === "pendientes") {
+      var cb = el("input", { type: "checkbox", id: "cb-" + it.id, "aria-label": "Hecho, " + (it.titulo || "") }); cb.checked = !!it.hecho;
+      cb.addEventListener("change", function () { marcar(it.id, cb.checked); });
+      li.appendChild(cb); if (it.hecho) li.className += " done";
+    }
+    li.appendChild(cuerpo);
+    if (seguro(it.url) && tipo !== "pendientes") { var c = el("button", { type: "button", class: "link", text: "Copiar", "aria-label": "Copiar el enlace de " + (it.titulo || "") }); c.addEventListener("click", function () { copiar(it.url); }); li.appendChild(c); }
+    li.appendChild(editBtn(tipo, it));
+    return li;
+  }
+  function lista(tipo, arr) { return el("ul", null, arr.map(function (it) { return fila(tipo, it); })); }
+  function porGrupo(tipo, arr, otro) {
+    var orden = [], mapa = {};
+    arr.forEach(function (it) { var g = it.grupo || otro || ""; if (!mapa[g]) { mapa[g] = []; orden.push(g); } mapa[g].push(it); });
+    return orden.map(function (g) { return el("section", { class: "group" }, [g ? el("h3", { text: g }) : null, lista(tipo, mapa[g])]); });
+  }
+  function cabeza(titulo, extra) { return el("div", { class: "head" }, [el("h2", { class: "sec", text: titulo }), extra || null]); }
+  function bloque(titulo, hijos, extra) { return el("section", { class: "block" }, [el("div", { class: "head" }, [el("h2", { text: titulo }), extra || null])].concat(hijos)); }
+  function vacio(tipo) { return el("p", { class: "empty", text: "Todavía no hay nada aquí. Activa Editar para agregar " + TIPOS[tipo] + "." }); }
+
+  /* Vistas */
+  function vInicio(m) {
+    m.appendChild(cabeza("Cómo va", addBtn("estado")));
+    var est = items("estado");
+    if (est.length) m.appendChild(el("ul", { class: "estado", style: "margin-top:16px" }, est.map(function (it) {
+      return el("li", { class: "it" }, [el("div", { class: "b" }, [el("span", { class: "t", text: it.titulo }), it.nota ? el("p", { class: "nt", text: it.nota }) : null]), editBtn("estado", it)]);
+    }))); else m.appendChild(vacio("estado"));
+    var p = items("pendientes"), hechos = p.filter(function (it) { return it.hecho; }), abiertos = p.filter(function (it) { return !it.hecho; }).sort(function (a, b) { return (b.urgente ? 1 : 0) - (a.urgente ? 1 : 0); });
+    var mios = abiertos.filter(function (it) { return (it.de || "emi") === "emi"; }), suyos = abiertos.filter(function (it) { return it.de === "claude"; });
+    m.appendChild(bloque("Te toca a ti", [mios.length ? lista("pendientes", mios) : el("p", { class: "empty", text: "Nada pendiente." })], addBtn("pendientes")));
+    if (suyos.length) m.appendChild(bloque("Le toca a Claude", [lista("pendientes", suyos)]));
+    if (hechos.length) m.appendChild(el("details", null, [el("summary", { text: hechos.length === 1 ? "1 hecho" : hechos.length + " hechos" }), lista("pendientes", hechos)]));
+  }
+  function vAccesos(m) {
+    m.appendChild(cabeza("Accesos", addBtn("enlaces")));
+    var a = items("enlaces"); if (!a.length) { m.appendChild(vacio("enlaces")); return; }
+    porGrupo("enlaces", a).forEach(function (g) { m.appendChild(g); });
+  }
+  function vMaterial(m) {
+    m.appendChild(cabeza("Material"));
+    var p = items("presentaciones"), d = items("documentos");
+    m.appendChild(bloque("Presentaciones", p.length ? porGrupo("presentaciones", p) : [vacio("presentaciones")], addBtn("presentaciones")));
+    m.appendChild(bloque("Documentos", d.length ? porGrupo("documentos", d) : [vacio("documentos")], addBtn("documentos")));
+  }
+  function cuenta(pid) { var n = 0; ["enlaces", "presentaciones", "documentos", "pendientes"].forEach(function (t) { items(t).forEach(function (it) { if (con(it, pid) && !(t === "pendientes" && it.hecho)) n++; }); }); return n; }
+  function vPersonas(m) {
+    m.appendChild(cabeza("Personas", addBtn("personas")));
+    m.appendChild(el("p", { class: "lead", text: "Elige a alguien para ver solo lo que tiene que ver con esa persona." }));
+    var p = items("personas"); if (!p.length) { m.appendChild(vacio("personas")); return; }
+    var box = el("div", { style: "margin-top:32px; border-top:1px solid var(--ink)" });
+    p.forEach(function (per) {
+      var n = cuenta(per.id);
+      var b = el("button", { type: "button", class: "who" }, [el("span", { class: "b" }, [el("span", { class: "t", style: "font-weight:600", text: per.titulo }), per.nota ? el("p", { class: "nt", style: "color:var(--muted);font-size:15px", text: per.nota }) : null]), el("span", { class: "c", text: n === 1 ? "1 cosa" : n + " cosas" })]);
+      b.addEventListener("click", function () { E.persona = per.id; pintar(); scrollTo(0, 0); });
+      box.appendChild(b);
+    });
+    m.appendChild(box);
+  }
+  function vFiltro(m) {
+    var per = E.persona ? items("personas").filter(function (x) { return x.id === E.persona; })[0] : null;
+    var salir = el("button", { type: "button", class: "quiet", text: "Ver todo" }); salir.addEventListener("click", function () { E.persona = null; E.texto = ""; $("buscar").value = ""; pintar(); });
+    m.appendChild(cabeza(per ? "Con " + per.titulo : "Resultados", salir));
+    if (per) { if (per.nota) m.appendChild(el("p", { class: "lead", text: per.nota })); m.appendChild(el("p", { style: "margin-top:8px" }, [editBtn("personas", per)])); }
+    var pasa = function (it) { return (!E.persona || con(it, E.persona)) && (!E.texto || coincide(it)); };
+    var hubo = false;
+    [["Pendientes", ["pendientes"]], ["Material", ["presentaciones", "documentos"]], ["Accesos", ["enlaces"]], ["Personas", E.persona ? [] : ["personas"]]].forEach(function (g) {
+      var filas = [];
+      g[1].forEach(function (t) { var a = items(t).filter(pasa); if (t === "pendientes") a.sort(function (x, y) { return (x.hecho ? 1 : 0) - (y.hecho ? 1 : 0); }); a.forEach(function (it) { filas.push(fila(t, it)); }); });
+      if (filas.length) { hubo = true; m.appendChild(bloque(g[0], [el("ul", null, filas)])); }
+    });
+    if (!hubo) m.appendChild(el("p", { class: "empty", text: per ? "Todavía no hay nada ligado a esta persona." : "Nada coincide." }));
+  }
+
+  function pintar() {
+    document.body.setAttribute("data-editar", E.editar ? "1" : "0");
+    $("editar").setAttribute("aria-pressed", String(E.editar)); $("editar").textContent = E.editar ? "Listo" : "Editar";
+
+    var filtro = !!(E.persona || E.texto);
+    var tabs = $("tabs"); tabs.textContent = "";
+    var abiertos = items("pendientes").filter(function (it) { return !it.hecho && (it.de || "emi") === "emi"; }).length;
+    TABS.forEach(function (t) {
+      var b = el("button", { type: "button", "aria-pressed": String(!filtro && E.tab === t[0]) }, [el("span", { text: t[1] }), t[0] === "inicio" && E.listo && abiertos ? el("span", { class: "n", text: String(abiertos) }) : null]);
+      b.addEventListener("click", function () { E.tab = t[0]; E.persona = null; E.texto = ""; $("buscar").value = ""; try { localStorage.setItem("panel-tab", t[0]); } catch (e) {} pintar(); });
+      tabs.appendChild(b);
+    });
+    var m = $("main"); m.textContent = "";
+    if (E.sinBase) { m.appendChild(el("p", { class: "lead", text: "No se pudo abrir la base del panel en esta vista. Ábrelo desde Claude con tu cuenta y vuelve a cargar." })); return; }
+    if (!E.listo) { m.appendChild(el("div", { class: "skeleton", "aria-label": "Cargando el panel" }, [el("div"), el("div"), el("div")])); return; }
+    if (filtro) vFiltro(m); else ({ inicio: vInicio, accesos: vAccesos, material: vMaterial, personas: vPersonas })[E.tab](m);
+    var ult = ""; Object.keys(E.datos).forEach(function (k) { if (k.indexOf(P + "-") !== 0) return; var a = (E.datos[k].actualizado || "").slice(0, 10); if (a > ult) ult = a; });
+    $("pie").textContent = (ult ? "Actualizado el " + fechaLarga(ult) + ". " : "") + "Aquí no se guardan claves ni contraseñas.";
+  }
+
+  /* Guardado */
+  function guardar(tipo, lista) {
+    if (!E.db) return Promise.reject({});
+    return E.db.doc("secciones/" + P + "-" + tipo).set({ proyecto: P, tipo: tipo, items: lista, actualizado: new Date().toISOString() });
+  }
+  function fallo(e) { var c = e && e.code; avisar(c === "invalid_argument" || c === "not_granted" ? "No se guardó. Esta vista no tiene permiso para escribir en el panel." : "No se guardó. Revisa tu conexión e inténtalo otra vez."); }
+  function marcar(id, hecho) {
+    var l = items("pendientes").map(function (it) { return it.id === id ? Object.assign({}, it, { hecho: hecho, revisado: hoy() }) : it; });
+    guardar("pendientes", l).then(function () { avisar(hecho ? "Marcado como hecho." : "Vuelve a estar pendiente."); }).catch(function (e) { fallo(e); pintar(); });
+  }
+  function copiar(url) { try { navigator.clipboard.writeText(url).then(function () { avisar("Enlace copiado."); }, function () { avisar(url); }); } catch (e) { avisar(url); } }
+
+  function abrir(tipo, it) {
+    E.edit = { tipo: tipo, id: it ? it.id : null, confirmar: false };
+    $("dlg-t").textContent = (it ? "Editar " : "Agregar ") + TIPOS[tipo];
+    $("f-titulo").value = it ? it.titulo || "" : ""; $("f-url").value = it ? it.url || "" : ""; $("f-nota").value = it ? it.nota || "" : "";
+    $("f-de").value = it ? it.de || "emi" : "emi";
+    $("f-grupo").value = it ? it.grupo || "" : ""; $("f-urgente").checked = !!(it && it.urgente);
+    var mat = tipo === "enlaces" || tipo === "presentaciones" || tipo === "documentos";
+    $("w-url").hidden = !mat;
+    $("w-de").hidden = $("w-urgente").hidden = tipo !== "pendientes"; $("w-grupo").hidden = !mat;
+    $("w-con").hidden = tipo === "personas" || tipo === "estado" || !items("personas").length;
+    $("f-quitar").hidden = !it; $("f-quitar").textContent = "Quitar"; $("f-err").hidden = true;
+    var dl = $("f-grupos"); dl.textContent = ""; var vistos = {};
+    items(tipo).forEach(function (x) { if (x.grupo && !vistos[x.grupo]) { vistos[x.grupo] = 1; dl.appendChild(el("option", { value: x.grupo })); } });
+    var caja = $("f-con"); caja.textContent = "";
+    items("personas").forEach(function (per) {
+      var cb = el("input", { type: "checkbox", value: per.id, id: "con-" + per.id }); cb.checked = !!(it && con(it, per.id));
+      caja.appendChild(el("label", { for: "con-" + per.id }, [cb, el("span", { text: per.titulo })]));
+    });
+    $("dlg").showModal(); $("f-titulo").focus();
+  }
+  function cerrar() { $("dlg").close(); E.edit = null; }
+  function termina(promesa, texto) {
+    var b = $("f-guardar"); b.disabled = true; b.textContent = "Guardando";
+    return promesa.then(function () { cerrar(); avisar(texto); }).catch(fallo).then(function () { b.disabled = false; b.textContent = "Guardar"; });
+  }
+  $("frm").addEventListener("submit", function (ev) {
+    ev.preventDefault(); var ed = E.edit; if (!ed) return;
+    var titulo = $("f-titulo").value.trim(), url = $("f-url").value.trim(), err = $("f-err");
+    var mal = function (msg, id) { err.textContent = msg; err.hidden = false; $(id).focus(); };
+    if (!titulo) return mal("Escribe un título.", "f-titulo");
+    if (url && !seguro(url)) return mal("El enlace debe empezar con https://", "f-url");
+    var l = items(ed.tipo).slice(), i = l.map(function (x) { return x.id; }).indexOf(ed.id);
+    var n = Object.assign({}, i >= 0 ? l[i] : { id: "i" + Date.now().toString(36) }, { titulo: titulo, revisado: hoy() });
+    var pon = function (k, v) { if (v) n[k] = v; else delete n[k]; };
+    pon("nota", $("f-nota").value.trim());
+    if (!$("w-url").hidden) pon("url", url);
+    if (ed.tipo === "pendientes") { n.de = $("f-de").value; pon("urgente", $("f-urgente").checked); }
+    if (!$("w-grupo").hidden) { pon("grupo", $("f-grupo").value.trim()); }
+    if (!$("w-con").hidden) { var c = Array.prototype.slice.call($("f-con").querySelectorAll("input:checked")).map(function (x) { return x.value; }); pon("con", c.length ? c : null); }
+    if (i >= 0) l[i] = n; else l.push(n);
+    termina(guardar(ed.tipo, l), "Guardado.");
+  });
+  $("f-cancelar").addEventListener("click", cerrar);
+  $("f-quitar").addEventListener("click", function () {
+    var ed = E.edit; if (!ed || !ed.id) return;
+    if (!ed.confirmar) { ed.confirmar = true; $("f-quitar").textContent = "Sí, quitarlo"; return; }
+    guardar(ed.tipo, items(ed.tipo).filter(function (x) { return x.id !== ed.id; })).then(function () { if (ed.tipo === "personas" && E.persona === ed.id) E.persona = null; cerrar(); avisar("Quitado."); }).catch(fallo);
+  });
+
+  /* Controles */
+  $("buscar").addEventListener("input", function () { E.texto = this.value.trim().toLowerCase(); pintar(); });
+  $("editar").addEventListener("click", function () { E.editar = !E.editar; pintar(); });
+
+  /* Figura */
+  (function () {
+    var c = $("figura"), oscuro = matchMedia("(prefers-color-scheme: dark)"), quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!window.THREE) { c.hidden = true; return; }
+    try {
+      var r = new THREE.WebGLRenderer({ canvas: c, alpha: true, antialias: true }); r.setPixelRatio(1); r.setSize(72, 72, false);
+      var s = new THREE.Scene(), cam = new THREE.PerspectiveCamera(36, 1, 0.1, 20); cam.position.z = 4.2;
+      var a = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.15, 0)), new THREE.LineBasicMaterial()), t = 0.6; s.add(a);
+      var tinta = function () { a.material.color.set(getComputedStyle(document.body).getPropertyValue("--accent").trim() || "#253775"); if (quieto) r.render(s, cam); };
+      var paso = function () { t += 0.006; a.rotation.set(t * 0.7, t, 0); r.render(s, cam); if (!quieto) requestAnimationFrame(paso); };
+      tinta(); paso(); oscuro.addEventListener("change", tinta);
+    } catch (e) { c.hidden = true; }
+  })();
+
+  /* Arranque */
+  var tab = null; try { tab = localStorage.getItem("panel-tab"); } catch (e) {}
+  if (TABS.some(function (t) { return t[0] === tab; })) E.tab = tab;
+  pintar();
+  if (!window.claude || typeof window.claude.use !== "function") { E.sinBase = true; pintar(); }
+  else window.claude.use("db").then(function (db) {
+    if (!db) { E.sinBase = true; pintar(); return; }
+    E.db = db;
+    db.collection("secciones").limit(100).onSnapshot(function (snap) {
+      var d = {}; snap.docs.forEach(function (doc) { d[doc.id] = doc.data(); });
+      E.datos = d; E.listo = true; pintar();
+    }, function () { if (!E.listo) { E.sinBase = true; pintar(); } else avisar("Se perdió la conexión con la base. Vuelve a cargar el panel."); });
+  }, function () { E.sinBase = true; pintar(); });
+})();
+</script>
+</body></html>

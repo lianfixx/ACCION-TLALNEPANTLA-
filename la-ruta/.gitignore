@@ -1,0 +1,5 @@
+node_modules/
+.env
+.wrangler/
+public/app.js
+supabase/contenido/

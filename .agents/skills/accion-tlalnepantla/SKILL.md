@@ -2,8 +2,8 @@
 name: accion-tlalnepantla
 description: Planear, redactar, diseñar, desarrollar y auditar materiales de Acción Política Juvenil Tlalnepantla, incluidos eventos, formatos, invitaciones, flyers, presentaciones, sitio y código, podcast Voces 360, investigación, datos y formularios. Usar cuando el encargo se refiera a APJ, Acción Tlalnepantla, sus comisiones o sus proyectos; no para campañas partidistas genéricas ni otros clientes.
 metadata:
-  version: "1.1.2"
-  last-audited: "2026-11-12"
+  version: "1.2.0"
+  last-audited: "2026-12-24"
   language: "es-MX"
 ---
 
@@ -28,7 +28,7 @@ Lee [references/contexto-identidad.md](references/contexto-identidad.md) antes d
 - Para concebir, documentar u operar un evento, lee [references/eventos-documentos.md](references/eventos-documentos.md).
 - Para flyers, carteles, publicaciones, invitaciones visuales o campañas, lee [references/flyers-contenido.md](references/flyers-contenido.md).
 - Para una presentación institucional, de evento, patrocinio o rendición de resultados, lee [references/presentaciones.md](references/presentaciones.md).
-- Para construir, corregir, auditar o publicar el sitio y sus formularios, lee [references/sitio-codigo.md](references/sitio-codigo.md).
+- Para construir, corregir, auditar o publicar el sitio, sus formularios, el portal La ruta o el panel privado, lee [references/sitio-codigo.md](references/sitio-codigo.md). Si es la primera vez, también `docs/ENTREGA.md` del repositorio.
 - Para desarrollar o reactivar Voces 360, lee [references/podcast-voces-360.md](references/podcast-voces-360.md).
 - Para investigación, cifras, bases, medición, registro, encuestas o formularios, lee [references/datos-formularios.md](references/datos-formularios.md).
 - Para saber qué está comprobado y qué debe revalidarse, lee [references/estado-fuentes.md](references/estado-fuentes.md).
